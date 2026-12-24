@@ -1,0 +1,46 @@
+name: Publish Beta Pre-release
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v2.0.0-beta.*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-apk.yml
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      TAG: v2.0.0-beta.1
+      TITLE: Search v2.0.0 Beta 1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Download build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          name: search-debug-apk
+          path: dist
+
+      - name: Verify artifacts and checksums
+        run: |
+          ls -lh dist/*.apk
+          test -f dist/app-universal-debug.apk
+          (cd dist && sha256sum -c checksums.txt)
+
+      - name: Create or update beta pre-release
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release edit "$TAG" --prerelease --target main --title "$TITLE" --notes-file docs/BETA_RELEASE_NOTES.md
+            gh release upload "$TAG" dist/*.apk dist/checksums.txt --clobber
+          else
+            gh release create "$TAG" --prerelease --target main --title "$TITLE" --notes-file docs/BETA_RELEASE_NOTES.md dist/*.apk dist/checksums.txt
+          fi
+          gh release view "$TAG" --json tagName,name,isPrerelease,url,assets
