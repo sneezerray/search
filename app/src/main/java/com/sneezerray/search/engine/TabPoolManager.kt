@@ -63,7 +63,7 @@ class TabPoolManager(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
-            setBackgroundColor(if (isDarkTheme || isIncognito) Color.parseColor("#121316") else Color.WHITE)
+            setBackgroundColor(if (isDarkTheme || isIncognito) Color.parseColor("#070E1E") else Color.WHITE)
             isFocusable = true
             isFocusableInTouchMode = true
 

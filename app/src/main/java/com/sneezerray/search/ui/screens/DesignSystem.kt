@@ -9,6 +9,7 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -30,7 +31,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -58,11 +58,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.sneezerray.search.R
 import com.sneezerray.search.ui.theme.SearchBrandColors
 
 object BrandMotion {
@@ -77,6 +80,14 @@ object BrandShape {
     val Tile = RoundedCornerShape(18.dp)
     val Pill = RoundedCornerShape(50)
     val Sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+}
+
+object BrandTokens {
+    val AccentStripeHeight = 3.dp
+    val CardElevation = 1.dp
+    val FloatingElevation = 8.dp
+    val SheetElevation = 6.dp
+    val FloatingBarClearance = 96.dp
 }
 
 @Composable
@@ -127,15 +138,15 @@ fun AnimatedBrandBackdrop(
     val base = MaterialTheme.colorScheme.background
     val colors = if (incognito) {
         listOf(
-            SearchBrandColors.GoogleBlue.copy(alpha = 0.16f),
+            SearchBrandColors.AuroraIndigo.copy(alpha = 0.34f),
             base,
-            SearchBrandColors.GoogleRed.copy(alpha = 0.10f)
+            SearchBrandColors.AuroraPurple.copy(alpha = 0.24f)
         )
     } else {
         listOf(
-            SearchBrandColors.GoogleBlue.copy(alpha = 0.20f),
+            SearchBrandColors.AuroraPurple.copy(alpha = 0.28f),
             base,
-            SearchBrandColors.GoogleGreen.copy(alpha = 0.14f)
+            SearchBrandColors.AuroraCyan.copy(alpha = 0.24f)
         )
     }
     Box(
@@ -215,14 +226,14 @@ fun GradientSurface(
 @Composable
 fun BrandMark(
     size: Dp = 40.dp,
-    rounded: Dp = 14.dp,
+    rounded: Dp = 24.dp,
     showGlow: Boolean = false
 ) {
     Box(modifier = Modifier.size(size)) {
         if (showGlow) {
             AmbientGlow(
                 modifier = Modifier.matchParentSize(),
-                color = SearchBrandColors.GoogleBlue,
+                color = SearchBrandColors.AuroraPurple,
                 alpha = 0.24f
             )
         }
@@ -230,14 +241,14 @@ fun BrandMark(
             modifier = Modifier
                 .matchParentSize()
                 .clip(RoundedCornerShape(rounded))
-                .background(SearchBrandColors.SignatureBrush),
+                .background(MaterialTheme.colorScheme.surface),
             contentAlignment = Alignment.Center
         ) {
-            Icon(
-                imageVector = Icons.Rounded.Search,
-                contentDescription = null,
-                tint = Color.White,
-                modifier = Modifier.size(size * 0.52f)
+            Image(
+                painter = painterResource(R.drawable.ic_search_brand),
+                contentDescription = "Search",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier.size(size * 0.86f)
             )
         }
     }
@@ -448,14 +459,14 @@ fun GradientProgressIndicator(
         modifier = modifier
             .fillMaxWidth()
             .height(height)
-            .clip(RoundedCornerShape(50))
+            .clip(BrandShape.Pill)
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
     ) {
         Box(
             modifier = Modifier
                 .fillMaxWidth(animated)
                 .height(height)
-                .clip(RoundedCornerShape(50))
+                .clip(BrandShape.Pill)
                 .background(brush)
         )
     }
@@ -475,7 +486,7 @@ fun AnimatedNavIndicator(
         modifier = modifier
             .fillMaxWidth(width)
             .height(3.dp)
-            .clip(RoundedCornerShape(50))
+            .clip(BrandShape.Pill)
             .background(SearchBrandColors.SignatureBrush)
     )
 }
@@ -492,18 +503,24 @@ fun SheetHeader(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .padding(bottom = 12.dp),
+            .then(
+                if (onBack != null || icon != null) Modifier.padding(bottom = 12.dp) else Modifier
+            ),
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (onBack != null) {
             IconButton(onClick = onBack) {
-                Icon(Icons.Rounded.ArrowBack, contentDescription = "Back")
+                Icon(
+                    Icons.Rounded.ArrowBack,
+                    contentDescription = "Back",
+                    modifier = Modifier.size(38.dp)
+                )
             }
         } else if (icon != null) {
             Box(
                 modifier = Modifier
                     .size(38.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(BrandShape.Tile)
                     .background(SearchBrandColors.SignatureBrush),
                 contentAlignment = Alignment.Center
             ) {
@@ -515,7 +532,9 @@ fun SheetHeader(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(12.dp))
+        if (onBack != null || icon != null) {
+            Spacer(modifier = Modifier.width(12.dp))
+        }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -614,7 +633,9 @@ fun GradientActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    brush: Brush = SearchBrandColors.AuroraBrush,
+    contentColor: Color = Color.White
 ) {
     Button(
         onClick = onClick,
@@ -632,13 +653,13 @@ fun GradientActionButton(
                 modifier = Modifier
                     .matchParentSize()
                     .clip(BrandShape.Pill)
-                    .conditionalBrushBackground(enabled, SearchBrandColors.SignatureBrush, Color.Transparent)
+                    .conditionalBrushBackground(enabled, brush, Color.Transparent)
             )
             if (icon != null) {
                 Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
             }
-            Text(text, color = if (enabled) Color.White else MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(text, color = if (enabled) contentColor else MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
@@ -675,14 +696,19 @@ fun BrandConfirmDialog(
                 )
             }
         },
-        title = { Text(title, fontWeight = FontWeight.SemiBold) },
+        title = { Text(title, style = MaterialTheme.typography.titleMedium) },
         text = { Text(message, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
-            TextButton(onClick = onConfirm) {
+            TextButton(
+                onClick = onConfirm,
+                shape = BrandShape.Pill
+            ) {
                 Text(confirmLabel, color = if (warning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary)
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(dismissLabel) } }
+        dismissButton = {
+            TextButton(onClick = onDismiss, shape = BrandShape.Pill) { Text(dismissLabel) }
+        }
     )
 }
 

@@ -72,10 +72,10 @@ import com.sneezerray.search.data.local.FavoriteShortcutEntity
 import com.sneezerray.search.data.local.HistoryEntity
 import com.sneezerray.search.data.model.DiscoverArticle
 import com.sneezerray.search.data.model.HomepageWallpaper
-import com.sneezerray.search.data.model.ThemeMode
 import com.sneezerray.search.data.preferences.BrowserSettings
 import com.sneezerray.search.engine.UrlUtils
 import com.sneezerray.search.ui.theme.SearchBrandColors
+import com.sneezerray.search.ui.theme.isDarkTheme
 import java.io.File
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -840,9 +840,7 @@ private fun DiscoverCard(article: DiscoverArticle, onClick: () -> Unit) {
 
 @Composable
 private fun HomeBackdrop(isIncognito: Boolean, settings: BrowserSettings) {
-    val systemDark = isSystemInDarkTheme()
-    val isDark = isIncognito || settings.themeMode == ThemeMode.DARK ||
-        (settings.themeMode == ThemeMode.SYSTEM && systemDark)
+    val isDark = isDarkTheme(settings.themeMode, isIncognito, isSystemInDarkTheme())
 
     if (settings.wallpaper == HomepageWallpaper.CUSTOM_IMAGE && !settings.customWallpaperPath.isNullOrBlank()) {
         val file = File(settings.customWallpaperPath)

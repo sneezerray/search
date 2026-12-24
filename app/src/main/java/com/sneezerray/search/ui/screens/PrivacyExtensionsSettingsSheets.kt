@@ -511,7 +511,7 @@ fun SettingsSheet(
                     SettingsCategory("Privacy & security", "Blocking, HTTPS and JavaScript", Icons.Rounded.Security, SearchBrandColors.GoogleGreen) {
                         destination = SettingsDestination.PRIVACY
                     },
-                    SettingsCategory("Site settings", "Permissions and stored decisions", Icons.Rounded.Lock, Color(0xFF9334E6)) {
+                    SettingsCategory("Site settings", "Permissions and stored decisions", Icons.Rounded.Lock, SearchBrandColors.ExtensionPurple) {
                         destination = SettingsDestination.SITE_SETTINGS
                     },
                     SettingsCategory("Sync & backup", "Encrypted local and WebDAV backup", Icons.Rounded.CloudSync, SearchBrandColors.GoogleBlue) {

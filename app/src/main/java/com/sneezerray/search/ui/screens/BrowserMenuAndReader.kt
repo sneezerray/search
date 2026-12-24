@@ -133,7 +133,7 @@ fun BrowserMenuSheet(
                     modifier = Modifier.weight(1f),
                     icon = Icons.Rounded.VisibilityOff,
                     label = "Incognito",
-                    tint = Color(0xFF5F6368),
+                    tint = SearchBrandColors.NeutralIcon,
                     onClick = { onDismiss(); onNewIncognitoTab() }
                 )
                 MenuTile(
@@ -243,7 +243,7 @@ fun BrowserMenuSheet(
                 MenuListRow(
                     icon = Icons.Rounded.Extension,
                     title = "Extensions",
-                    tint = Color(0xFF9334E6)
+                    tint = SearchBrandColors.ExtensionPurple
                 ) { onNavigateSheet(BrowserSheet.Extensions) }
                 MenuListRow(
                     icon = Icons.Rounded.CloudSync,

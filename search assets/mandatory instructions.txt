@@ -1,0 +1,160 @@
+ADDITIONAL MANDATORY PROJECT INSTRUCTIONS — ASSETS, REPOSITORY & BETA RELEASE
+
+Before beginning implementation, follow these additional instructions:
+
+1. Asset discovery — mandatory
+
+Thoroughly inspect all available developer-provided asset folders before designing or implementing the UI.
+
+Check:
+
+/storage/emulated/0/Download/search
+
+/storage/emulated/0/Download/search assets
+
+Repository folders named search assets/, search UI/, assets/, or similar.
+
+Any other available project directories containing images or design references.
+
+Look for:
+
+App icons and logos.
+
+Adaptive and round icons.
+
+Safari-inspired browser UI references.
+
+Address bar designs.
+
+Tab overview designs.
+
+Homepage designs.
+
+Loading animations.
+
+Backgrounds and gradients.
+
+Splash screens.
+
+Illustrations and other visual resources.
+
+Important: The developer is supplying UI reference images specifically for implementation. Inspect them carefully and use them as the primary visual guidance. Do not replace them with generic designs or ignore them.
+
+If assets are unavailable on GitHub Actions, generate appropriate vector fallbacks so the build remains successful.
+
+Do not modify or discard original assets.
+
+2. Correct GitHub repository
+
+The repository to use is:
+
+https://github.com/sneezerray/sneezerray-search
+
+Use sneezerray-search, NOT Search-, and NOT a newly invented search repository.
+
+Inspect the existing sneezerray-search repository.
+
+Preserve its existing branches, files, history and configuration.
+
+Work on the correct repository.
+
+Do not push project changes to sneezerray/Search-.
+
+Do not accidentally create duplicate repositories.
+
+Verify the remote URL before every push.
+
+Use the existing repository's main branch unless its current configuration specifies otherwise.
+
+3. Publish a BETA PRE-RELEASE
+
+Once the implementation has reached a buildable and sufficiently tested beta milestone, publish a GitHub Pre-release, not a stable production release.
+
+GitHub Release configuration:
+
+Release type: Pre-release.
+
+Suggested tag: v2.0.0-beta.1 (adjust if the existing version history requires a different version).
+
+Release title: Search v2.0.0 Beta 1.
+
+Target branch: main.
+
+Include:
+
+Universal debug APK for initial testing.
+
+ABI-specific APKs where successfully built.
+
+Build version.
+
+Release notes.
+
+New features.
+
+Known limitations.
+
+Installation instructions.
+
+Testing disclaimer.
+
+SHA-256 checksums.
+
+Build and signing information.
+
+Clearly label the release:
+
+BETA — PRE-RELEASE. Not a stable production release.
+
+Do not publish an untested or broken APK merely to meet the release requirement.
+
+4. GitHub Actions
+
+Ensure the CI workflow builds the beta APK automatically.
+
+After successful validation:
+
+Build the APKs.
+
+Verify their existence and integrity.
+
+Run applicable tests.
+
+Generate checksums.
+
+Upload build artifacts.
+
+Create or update the GitHub beta pre-release.
+
+Attach the correct APK files.
+
+Verify that the release is publicly accessible.
+
+Never expose signing keys or secrets.
+
+5. Final confirmation
+
+Report:
+
+Exact repository URL.
+
+Branch used.
+
+Assets discovered and imported.
+
+Assets unavailable and fallbacks created.
+
+Files created and modified.
+
+Build results.
+
+APK download links.
+
+GitHub Actions result.
+
+Beta pre-release URL.
+
+Outstanding bugs and known limitations.
+
+Final instruction: Work exclusively with sneezerray-search, inspect and use the developer's actual UI assets, and publish the verified beta as a GitHub Pre-release rather than a stable release.
+

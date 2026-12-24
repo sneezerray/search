@@ -2,6 +2,7 @@ package com.sneezerray.search.ui
 
 import android.app.Application
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
@@ -13,6 +14,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebView
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import androidx.compose.ui.graphics.toArgb
 import com.sneezerray.search.SearchApplication
 import com.sneezerray.search.data.local.AllowlistDomainEntity
 import com.sneezerray.search.data.local.BookmarkEntity
@@ -39,7 +41,6 @@ import com.sneezerray.search.data.model.SearchEngine
 import com.sneezerray.search.data.model.SslFailureInfo
 import com.sneezerray.search.data.model.SuggestionItem
 import com.sneezerray.search.data.model.TabUiState
-import com.sneezerray.search.data.model.ThemeMode
 import com.sneezerray.search.data.preferences.BrowserSettings
 import com.sneezerray.search.data.preferences.WebDavConfig
 import com.sneezerray.search.engine.BlockCategory
@@ -53,6 +54,8 @@ import com.sneezerray.search.updates.ReleaseInfo
 import com.sneezerray.search.updates.UpdateEvent
 import com.sneezerray.search.updates.UpdateManager
 import com.sneezerray.search.updates.UpdateUiState
+import com.sneezerray.search.ui.theme.SearchBrandColors
+import com.sneezerray.search.ui.theme.isDarkTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -210,6 +213,12 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     private var updateJob: Job? = null
 
+    private fun effectiveDark(settings: BrowserSettings, isIncognito: Boolean = false): Boolean {
+        val uiMode = application.resources.configuration.uiMode
+        val systemDark = (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        return isDarkTheme(settings.themeMode, isIncognito, systemDark)
+    }
+
     private val _webDavConfig = MutableStateFlow(settingsRepo.getWebDavConfig())
     val webDavConfig: StateFlow<WebDavConfig> = _webDavConfig.asStateFlow()
 
@@ -255,7 +264,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                     allowlist = allow.map { it.domain }
                 )
                 val meta = _tabs.value.associate { it.id to Triple(it.isIncognito, it.isDesktopMode, it.zoomPercent) }
-                val isDark = s.themeMode == ThemeMode.DARK
+                val isDark = effectiveDark(s)
                 tabPool.applySettingsToAll(s, isDark, meta)
             }
         }
@@ -270,11 +279,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun seedDefaultsIfNeeded() = withContext(Dispatchers.IO) {
         if (db.shortcutDao().count() == 0) {
             val defaults = listOf(
-                FavoriteShortcutEntity("sc_google", "Google", "https://www.google.com", 0xFF4285F4, 0),
-                FavoriteShortcutEntity("sc_wiki", "Wikipedia", "https://www.wikipedia.org", 0xFF5F6368, 1),
-                FavoriteShortcutEntity("sc_youtube", "YouTube", "https://m.youtube.com", 0xFFEA4335, 2),
-                FavoriteShortcutEntity("sc_github", "GitHub", "https://github.com", 0xFF24292E, 3),
-                FavoriteShortcutEntity("sc_news", "News", "https://news.google.com", 0xFF34A853, 4)
+                FavoriteShortcutEntity("sc_google", "Google", "https://www.google.com", SearchBrandColors.GoogleBlue.toArgb(), 0),
+                FavoriteShortcutEntity("sc_wiki", "Wikipedia", "https://www.wikipedia.org", SearchBrandColors.ExtensionPurple.toArgb(), 1),
+                FavoriteShortcutEntity("sc_youtube", "YouTube", "https://m.youtube.com", SearchBrandColors.GoogleRed.toArgb(), 2),
+                FavoriteShortcutEntity("sc_github", "GitHub", "https://github.com", SearchBrandColors.GoogleYellow.toArgb(), 3),
+                FavoriteShortcutEntity("sc_news", "News", "https://news.google.com", SearchBrandColors.GoogleGreen.toArgb(), 4)
             )
             defaults.forEach { db.shortcutDao().upsertShortcut(it) }
         }
@@ -597,7 +606,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         val next = !tab.isDesktopMode
         updateTab(tab.id) { it.copy(isDesktopMode = next) }
         tabPool.getExisting(tab.id)?.let { wv ->
-            val isDark = settings.value.themeMode == ThemeMode.DARK
+            val isDark = effectiveDark(settings.value, tab.isIncognito)
             tabPool.applySettings(wv, tab.isIncognito, next, tab.zoomPercent, isDark, settings.value)
             if (!tab.isHomePage) wv.reload()
         }

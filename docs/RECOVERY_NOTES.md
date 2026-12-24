@@ -43,7 +43,20 @@ The following files were restored from the companion archive `/storage/emulated/
 
 ## License
 
-No `LICENSE` file or license declaration was found in the recovered project, so **no license was added** (ownership/terms are not established).
+The developer-provided master specification (`search master prompt-everything must be done on GitHub.txt`) declares Search as **proprietary freeware — NOT open source**. A `LICENSE` file stating this was added; third-party components remain under their own licenses. See `LICENSE` and `docs/ASSETS.md`.
+
+## Icon and Notification Sound Updates
+
+After the initial publication, the developer added new assets in `/storage/emulated/0/Download/search assets/`:
+
+- `search new app icon.jpg` (2048×2048, deep-navy aurora with purple/blue/cyan gradients) was imported as:
+  - `app/src/main/res/mipmap-{mdpi,hdpi,xhdpi,xxhdpi,xxxhdpi}/ic_launcher.png` and `ic_launcher_round.png` (circular mask).
+  - `app/src/main/res/drawable-nodpi/ic_search_brand.png` (used by the in-app brand mark).
+  - Adaptive launcher icons (`mipmap-anydpi-v26/ic_launcher.xml`, `ic_launcher_round.xml`) now use the new brand asset as foreground and a deep-navy vector as background; the obsolete vector `ic_launcher_foreground.xml` / `ic_launcher_monochrome.xml` were removed.
+- `Nudge.ogg` from Wikimedia Commons (CC0) was downloaded to `app/src/main/res/raw/notification_chime.ogg` and applied to the download notification channel via `NotificationChannel.setSound(...)`.
+- The four UI reference JPEGs and the two instruction/spec TXT files were copied verbatim into `search assets/`.
+
+See `docs/ASSETS.md` for the complete asset inventory and attribution.
 
 ## Verification Status
 

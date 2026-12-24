@@ -22,7 +22,8 @@ Search is a native Android web browser built in Kotlin with Jetpack Compose (Mat
 | --- | --- |
 | `app/` | Android application module (Kotlin/Compose sources, manifest, resources, assets, Room schema, unit tests) |
 | `gradle/` | Gradle wrapper and version catalog (`libs.versions.toml`) |
-| `docs/` | Project inspection and recovery documentation |
+| `docs/` | Project inspection, recovery notes, and asset inventory |
+| `search assets/` | Developer-supplied UI reference images, icon, and instruction files |
 | `BUILD.md` | Build instructions |
 | `FEATURES.md` | Feature and architecture documentation |
 | `PRIVACY_POLICY.md` | Privacy policy |
@@ -48,3 +49,7 @@ Run unit tests:
 ```
 
 See `docs/RECOVERY_NOTES.md` for details on how this repository was reconstructed and what has not yet been verified.
+
+## Assets
+
+Developer-supplied UI reference images, the new app icon, and the specification documents are preserved in `search assets/` (see `docs/ASSETS.md` for the import map and attributions, including the CC0 notification chime).

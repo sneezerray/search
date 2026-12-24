@@ -1,0 +1,2748 @@
+SEARCH — MASTER PRODUCTION IMPLEMENTATION SPECIFICATION
+
+Project: Search
+Package: com.sneezerray.search
+Developer: Sneezer Ray
+Contact: sneezerray@gmail.com
+Repository: sneezerray/search
+Platform: Android phones, tablets and Android TV
+Browser engine: Mozilla GeckoView
+Architecture: Local-first, privacy-first
+License: Proprietary freeware — NOT open source
+Development: OpenCode + GitHub + GitHub Actions
+
+0. PRIMARY OBJECTIVE AND NON-NEGOTIABLE RULES
+
+Transform the existing Android browser project into a complete, production-quality browser named Search.
+
+Replace its old WebView implementation with a standalone GeckoView-powered browser.
+
+The finished application must combine:
+
+Full-featured modern browser functionality.
+
+Brave-style privacy protection.
+
+Safari/iOS-inspired dark glassmorphism interface.
+
+Excellent HTML5 media compatibility.
+
+Strong local data protection.
+
+Android TV compatibility.
+
+Low-memory optimization.
+
+Secure updates through GitHub Releases.
+
+Professionally written legal documentation.
+
+Automated CI/CD.
+
+Search must be lightweight, reliable, accessible and genuinely functional.
+
+Non-negotiable principles
+
+GeckoView must be the actual browser engine, not a decorative wrapper.
+
+No browser extensions or extension marketplace.
+
+No cryptocurrency wallets.
+
+No telemetry or hidden analytics.
+
+No developer-operated backend.
+
+No automatic cloud synchronization.
+
+No developer-controlled collection or sale of browsing data.
+
+No fake privacy statistics.
+
+No nonfunctional interface elements.
+
+No simulated security features presented as real protection.
+
+No unnecessary permissions.
+
+No advertisements or advertising SDKs in the initial release. Future advertising must be explicitly disclosed.
+
+All user browsing data must remain local unless the user deliberately interacts with an external website or service.
+
+Do not compromise security or performance to achieve visual effects.
+
+Important: Never claim complete anonymity or perfect protection. Websites, search engines, DNS providers and other external services may still receive information necessary to provide their services.
+
+1. REPOSITORY AUDIT AND PROJECT PRESERVATION
+
+Before writing or modifying code, inspect the entire existing repository.
+
+Existing project
+
+Package: com.sneezerray.search
+
+Existing application: Search.
+
+Existing source project: Downloads folder named Search.
+
+Existing GitHub repository: sneezerray/Search-.
+
+Existing release: v1.0.0.
+
+Repository rules
+
+Create a NEW public GitHub repository named search under sneezerray.
+
+Leave sneezerray/Search- completely untouched.
+
+Preserve the existing application's identity.
+
+Preserve existing working functionality wherever possible.
+
+Inspect all Gradle files, Kotlin/Java source, resources, manifests and assets.
+
+Identify the current application version and signing configuration.
+
+Inspect existing data structures before planning migrations.
+
+Never delete working source code without understanding its purpose.
+
+Create a Git commit before major modifications.
+
+Implement recoverable migrations for existing user data.
+
+Signing identity
+
+Preserve the existing application signing identity if the original signing key is available.
+
+This is essential for installing upgrades over existing installations.
+
+Never generate a replacement signing key and pretend it is compatible with existing installations.
+
+Never commit signing keys, passwords, keystores or tokens.
+
+If the original signing key cannot be recovered, document the consequences and stop short of claiming upgrade compatibility.
+
+Development workflow
+
+The developer primarily uses an Android phone to send commands and provide assets.
+
+OpenCode and GitHub should perform:
+
+Repository inspection.
+
+Source-code implementation.
+
+Gradle configuration.
+
+Asset integration.
+
+Testing.
+
+Compilation.
+
+APK generation.
+
+CI/CD configuration.
+
+Release preparation.
+
+Do not require the developer to perform complicated local builds on their phone.
+
+2. ASSET DISCOVERY AND VISUAL REFERENCES
+
+Search for developer-provided assets in:
+
+/storage/emulated/0/Download/search
+
+/storage/emulated/0/Download/search assets
+
+The repository's search assets/ folder.
+
+The repository's search UI/ folder.
+
+Any additional clearly identified UI asset directories.
+
+Look for:
+
+Application icons.
+
+Adaptive icons.
+
+Round icons.
+
+Logos.
+
+Splash artwork.
+
+Search wordmarks.
+
+Background artwork.
+
+UI reference images.
+
+Loading animations.
+
+Tab artwork.
+
+Illustrations.
+
+Sound assets.
+
+Asset handling
+
+Import assets into appropriate Android resource directories:
+
+app/src/main/res/mipmap-*
+
+app/src/main/res/drawable
+
+app/src/main/res/drawable-*
+
+app/src/main/assets/
+
+app/src/main/res/raw/
+
+Preserve image quality and appropriate aspect ratios.
+
+Do not stretch, distort or unnecessarily compress developer-provided assets.
+
+If assets are missing on GitHub Actions, generate clean minimalist vector fallbacks.
+
+The build must never fail because an optional local asset folder is unavailable.
+
+Never invent replacement branding when an appropriate developer-provided asset exists.
+
+3. TECHNOLOGY STACK AND BUILD CONFIGURATION
+
+Use:
+
+Kotlin.
+
+Jetpack Compose.
+
+Material 3.
+
+Mozilla GeckoView.
+
+AndroidX.
+
+Kotlin Coroutines.
+
+WorkManager.
+
+Room for appropriate structured local data.
+
+DataStore for application preferences.
+
+Android Keystore for sensitive encryption keys.
+
+Android Notification APIs.
+
+Android App Widgets or Glance where appropriate.
+
+Android configuration
+
+Target configuration:
+
+Minimum SDK: 26.
+
+Compile SDK: 35, subject to compatibility audit.
+
+Target SDK: 35, subject to applicable Android platform requirements.
+
+Java: 17.
+
+Kotlin: compatible stable version.
+
+Gradle: compatible stable version.
+
+Android Gradle Plugin: compatible stable version.
+
+Inspect the existing Gradle configuration first. The previous project has used compileSdk 36, so do not blindly downgrade working configurations.
+
+Choose a consistent, supported dependency combination.
+
+GeckoView
+
+Use the stable Mozilla GeckoView release available from:
+
+https://maven.mozilla.org/maven2/
+
+Configure the Mozilla Maven repository through dependencyResolutionManagement in settings.gradle.kts.
+
+Pin a compatible stable GeckoView version.
+
+Do not use experimental APIs without documenting why.
+
+Do not invent GeckoView APIs.
+
+Consult the actual installed dependency documentation and available SDK methods before implementation.
+
+ABI support
+
+Configure:
+
+arm64-v8a
+
+armeabi-v7a
+
+Universal APK.
+
+Verify that the chosen GeckoView version actually supports the requested ABIs.
+
+Do not claim ABI support if the native GeckoView binaries do not provide it.
+
+4. BROWSER ENGINE ARCHITECTURE
+
+This is the most important component of Search.
+
+GeckoView must handle actual website rendering, JavaScript, navigation and web compatibility.
+
+Engine lifecycle
+
+Implement:
+
+GeckoRuntime initialization.
+
+Proper GeckoSession lifecycle management.
+
+Session creation and destruction.
+
+Session restoration.
+
+Session persistence.
+
+Proper activity lifecycle integration.
+
+Memory-aware session management.
+
+Crash recovery.
+
+Renderer failure handling.
+
+Network error handling.
+
+Navigation
+
+Implement:
+
+Back.
+
+Forward.
+
+Reload.
+
+Stop loading.
+
+Pull to refresh.
+
+Home.
+
+URL navigation.
+
+Search queries.
+
+Redirect handling.
+
+Navigation history.
+
+Long-press link actions.
+
+Link preview where supported.
+
+Open in new tab.
+
+Open in private tab.
+
+External application handling.
+
+Custom error pages.
+
+Website compatibility
+
+Support, where available through GeckoView:
+
+HTML5.
+
+CSS.
+
+Modern JavaScript.
+
+WebSockets.
+
+WebRTC.
+
+HTML5 video.
+
+HTML5 audio.
+
+Canvas.
+
+WebGL.
+
+File uploads.
+
+File downloads.
+
+HTTP authentication.
+
+Website forms.
+
+Web workers.
+
+Modern web standards.
+
+Implement appropriate handling for:
+
+SSL certificate errors.
+
+Invalid certificates.
+
+Mixed content.
+
+HTTP authentication.
+
+Pop-ups.
+
+JavaScript dialogs.
+
+Fullscreen content.
+
+Website permission requests.
+
+Never bypass certificate validation to make a website load.
+
+Website permissions
+
+Provide per-site permission management for:
+
+Camera.
+
+Microphone.
+
+Location.
+
+Notifications.
+
+Clipboard access.
+
+Pop-ups.
+
+Autoplay.
+
+Permissions must be granted only through explicit user action.
+
+5. MULTI-TAB AND SESSION MANAGEMENT
+
+Implement a complete tab system.
+
+Features:
+
+Multiple normal tabs.
+
+Multiple private tabs.
+
+Tab counter.
+
+Tab overview.
+
+Two-column card grid on mobile.
+
+Adaptive layouts on tablets.
+
+Swipe-left/right tab switching.
+
+Tab groups.
+
+Duplicate tab.
+
+Pin tab.
+
+Close tab.
+
+Close all tabs.
+
+Close other tabs.
+
+Reopen recently closed tabs.
+
+Search open tabs.
+
+Restore previous normal session.
+
+Tab audio indicators.
+
+Mute individual tabs.
+
+Tab loading indicators.
+
+Tab suspension.
+
+Background tab management.
+
+Private browsing isolation
+
+Private sessions must be isolated from normal browsing sessions.
+
+Private browsing must not persist:
+
+Browsing history.
+
+Cookies after the private session ends.
+
+Website storage.
+
+Search history.
+
+Form history.
+
+Session restoration data.
+
+Never expose private browsing information in normal browsing interfaces.
+
+Tab memory management
+
+Support unlimited logical tabs, subject to device resources.
+
+Implement actual background session suspension and restoration.
+
+Do not simply remove inactive tabs and lose their state.
+
+When memory pressure occurs:
+
+Suspend inactive sessions.
+
+Save restorable navigation state.
+
+Release unnecessary native resources.
+
+Preserve the active tab.
+
+Restore suspended sessions when reopened.
+
+6. SAFARI-INSPIRED VISUAL IDENTITY
+
+The application should have a premium, minimalist, Apple-inspired interface.
+
+Do not copy proprietary Safari assets or imply affiliation with Apple.
+
+Design language
+
+Dark glassmorphism.
+
+Frosted-glass cards.
+
+Floating controls.
+
+Smooth transitions.
+
+Rounded corners.
+
+Subtle ambient gradients.
+
+Minimal visual clutter.
+
+Clean typography.
+
+Refined spacing.
+
+Consistent iconography.
+
+Main browser interface
+
+Floating bottom pill containing:
+
+Back.
+
+Forward.
+
+Lock/security indicator.
+
+Address/search field.
+
+Tab count.
+
+Menu.
+
+The address bar should be visually central.
+
+The URL field should support:
+
+URL entry.
+
+Search queries.
+
+Autocomplete.
+
+Suggestions.
+
+Copy.
+
+Paste.
+
+Clear.
+
+Voice input.
+
+QR scanning.
+
+Home page
+
+Include:
+
+Centered search field.
+
+Exact placeholder: Search 🔍.
+
+Customizable speed-dial tiles.
+
+Recently visited websites, with user controls.
+
+Bookmarks.
+
+Discover feed.
+
+Search engine shortcuts.
+
+Themes
+
+Support:
+
+System theme.
+
+Dark mode.
+
+Light mode.
+
+Manual theme selection.
+
+Light Mode must be properly designed, not merely produced by inverting Dark Mode.
+
+Animated background
+
+Use subtle animated purple, blue and cyan aurora gradients.
+
+Provide:
+
+Low RAM mode.
+
+Reduced motion setting.
+
+Accessibility-aware animations.
+
+Smooth transitions.
+
+Startup animation
+
+Create a polished startup animation featuring:
+
+Magnifying glass animation.
+
+Search wordmark.
+
+Letter reveal.
+
+Subtle shimmer.
+
+Smooth transition to homepage.
+
+Do not keep users waiting unnecessarily.
+
+Allow the startup animation to be skipped or shortened on low-memory devices.
+
+7. ADAPTIVE LIQUID GLASS LOADING BAR
+
+Create a translucent, fluid, glowing progress indicator along the address pill or upper edge of the browser.
+
+The loading bar must reflect actual GeckoView page-loading progress.
+
+It must not display fake progress.
+
+Dynamic site colours
+
+Google: Blue, red, yellow and green.
+
+Bing: Cyan and blue.
+
+YouTube: Crimson red.
+
+GitHub: Indigo, silver and white.
+
+Reddit: Orange and red.
+
+DuckDuckGo: Orange and amber.
+
+Wikipedia: Pearl and slate.
+
+Other websites: Site theme colour where safely available.
+
+Fallback: Search purple, cyan and blue.
+
+Use domain mappings and extract the website's theme colour from metadata when available.
+
+Use GeckoView's supported page-content integration to obtain theme metadata.
+
+Validate and sanitize extracted values.
+
+Do not execute arbitrary scripts in websites simply to retrieve their colours.
+
+The bar must:
+
+Animate smoothly.
+
+Follow real loading progress.
+
+Disappear after successful loading.
+
+Handle failed navigation.
+
+Handle redirects.
+
+Work in Dark and Light modes.
+
+Avoid excessive GPU consumption.
+
+8. PRIVACY SHIELDS AND SECURITY DASHBOARD
+
+Implement a dedicated privacy dashboard.
+
+Access it through the address bar's security indicator.
+
+Dashboard information
+
+Display locally calculated:
+
+Trackers blocked.
+
+Advertisements blocked.
+
+Malicious domains blocked.
+
+Fingerprinting protection status.
+
+HTTPS connection status.
+
+Blocked requests.
+
+Site protection status.
+
+Never fabricate statistics.
+
+Privacy controls
+
+Include:
+
+Global ad blocking.
+
+Global tracker blocking.
+
+Per-site protection.
+
+Fingerprinting protection where supported.
+
+Cookie controls.
+
+Third-party cookie restrictions.
+
+HTTPS-only mode.
+
+Mixed-content blocking.
+
+Clear browsing data.
+
+Clear individual site data.
+
+Clear cookies for a selected domain.
+
+Automatically clear data on exit.
+
+Export local privacy report.
+
+Tracking parameter removal
+
+Strip known tracking parameters from URLs using a maintained local ruleset.
+
+Examples include common advertising and analytics parameters.
+
+Rules:
+
+Preserve meaningful query parameters.
+
+Do not corrupt search queries.
+
+Do not modify unknown parameters indiscriminately.
+
+Allow users to disable URL cleaning.
+
+Apply cleaning before navigation where appropriate.
+
+Local blocklists
+
+Bundle:
+
+app/src/main/assets/blocklists/
+
+Files:
+
+ads.txt
+
+adult.txt
+
+gambling.txt
+
+Support:
+
+Local domain matching.
+
+Subdomain matching.
+
+Custom user blocklists.
+
+User allowlists.
+
+Blocklist updates from explicitly selected public sources.
+
+Local rule caching.
+
+Version information.
+
+Import/export.
+
+Disclose the source and licensing of bundled lists.
+
+Do not download blocklists from developer-operated servers.
+
+Safe DNS
+
+Provide:
+
+Cloudflare Family.
+
+AdGuard Family.
+
+Quad9.
+
+Off.
+
+Explain the difference between application-level DNS configuration and Android Private DNS.
+
+Do not claim that an in-app DNS selection overrides every device-wide DNS or VPN configuration.
+
+DNS providers may receive network metadata. Disclose this.
+
+9. KIDS MODE AND PARENTAL CONTROLS
+
+Create Kids Mode inside Settings.
+
+Parent authentication
+
+Before enabling Kids Mode:
+
+Require creation of a four-digit Parent PIN.
+
+Store the PIN securely.
+
+Use a salted, slow password hashing algorithm such as PBKDF2 with an appropriate work factor, or another maintained suitable password-hashing implementation.
+
+Rate-limit failed attempts.
+
+Implement temporary lockouts.
+
+Never store the raw PIN.
+
+Never log the PIN.
+
+Require Parent PIN authentication to:
+
+Disable Kids Mode.
+
+Change parental controls.
+
+Edit allowed sites.
+
+Edit blocked sites.
+
+Change restricted settings.
+
+Persist Kids Mode across app restarts.
+
+Prevent ordinary navigation and app restart from bypassing parental controls.
+
+Kids Mode interface
+
+Create a friendly, simplified browser.
+
+Include curated tiles:
+
+PBS Kids.
+
+National Geographic Kids.
+
+Khan Academy Kids.
+
+NASA Kids' Club.
+
+Verify actual URLs before adding them.
+
+Restrictions
+
+Force strict SafeSearch.
+
+Enable family-safe DNS where configured.
+
+Disable Private browsing.
+
+Restrict downloads.
+
+Remove unrestricted Discover categories.
+
+Hide inappropriate content.
+
+Disable unapproved settings.
+
+Restrict external intents.
+
+Enforce parent-managed allowlists.
+
+Support custom blocklists.
+
+Prevent ordinary settings from bypassing parental controls.
+
+Important limitation
+
+Adult-content filtering is best-effort.
+
+No DNS provider or blocklist can guarantee that every inappropriate website, image, video or search result will be blocked.
+
+Clearly communicate this limitation to parents.
+
+Do not advertise Kids Mode as a complete replacement for parental supervision.
+
+10. LOW RAM MODE AND PERFORMANCE
+
+Provide a Low RAM Mode toggle in Settings.
+
+Offer an optional first-launch recommendation when:
+
+Device RAM is 3 GB or less.
+
+Device is Android TV.
+
+Memory pressure is detected.
+
+Do not automatically change settings without explaining the action.
+
+Low RAM optimizations
+
+Reduce background animations.
+
+Reduce blur effects.
+
+Use lightweight frosted surfaces.
+
+Reduce image-cache size.
+
+Suspend inactive tabs.
+
+Disable background video preloading.
+
+Limit unnecessary background work.
+
+Optimize bitmap memory.
+
+Reduce unnecessary recompositions.
+
+Release unused GeckoView sessions.
+
+Avoid unnecessary services.
+
+Reduce startup work.
+
+Provide automatic memory-pressure handling.
+
+Maintain the active tab's responsiveness.
+
+Performance goals
+
+Fast cold startup.
+
+Low idle RAM consumption.
+
+No unnecessary background CPU activity.
+
+No persistent unnecessary wake locks.
+
+No excessive notification activity.
+
+Smooth scrolling.
+
+Responsive address bar.
+
+Stable operation on entry-level hardware.
+
+Test on a low-memory Samsung Galaxy A06-class device with 4 GB RAM.
+
+11. MEDIA PLAYBACK
+
+Ensure robust HTML5 audio and video playback through GeckoView.
+
+Required capabilities
+
+HTML5 audio.
+
+HTML5 video.
+
+Background audio playback.
+
+Screen-off audio playback.
+
+Fullscreen video.
+
+Orientation handling.
+
+Hardware-accelerated decoding where supported.
+
+Picture-in-Picture.
+
+Media session integration.
+
+Audio focus management.
+
+Play/pause controls.
+
+Media interruption handling.
+
+Implement supported GeckoView media-session APIs, including the appropriate media delegate integration for the selected version.
+
+Android media notification
+
+Create an ongoing media notification with:
+
+Website or media title.
+
+Album art or thumbnail where available.
+
+Previous.
+
+Play/pause.
+
+Next.
+
+Seek controls where supported.
+
+Playback state.
+
+Use proper foreground-service lifecycle management and applicable Android media permissions.
+
+Do not promise background playback for every website. Some websites deliberately restrict it.
+
+Handle media sessions without creating unnecessary permanent foreground services.
+
+12. ANDROID TV SUPPORT
+
+Detect television devices using:
+
+UiModeManager.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+
+Manifest
+
+Include:
+
+LEANBACK_LAUNCHER.
+
+android.hardware.touchscreen with required="false".
+
+Android TV interface
+
+Create an ultra-minimal interface.
+
+Features:
+
+Centered Search 🔍 bar.
+
+Minimal favourite tiles.
+
+D-pad navigation.
+
+Clear focus indicators.
+
+Remote-friendly controls.
+
+Virtual cursor overlay where appropriate.
+
+Keyboard support.
+
+External mouse support.
+
+No unnecessary mobile clutter.
+
+Large readable typography.
+
+Landscape layouts.
+
+Reduced animations.
+
+Low-memory optimization.
+
+All major functions must be reachable through a remote.
+
+Do not require touchscreen interaction.
+
+Test on actual Android TV or an appropriate emulator.
+
+Android automotive
+
+Keep the code architecture adaptable to future automotive devices, but do not claim Android Auto compatibility unless the app meets the relevant platform requirements and is approved where required.
+
+13. DISCOVER NEWS FEED
+
+Create a locally processed news feed on the homepage.
+
+Categories
+
+Top Stories.
+
+Tech.
+
+Gaming.
+
+Music & Entertainment.
+
+Sports.
+
+Business.
+
+Science.
+
+World.
+
+Feed architecture
+
+Use public RSS and Atom feeds.
+
+Fetch feeds directly from their configured public sources.
+
+Process and cache them locally.
+
+No developer-operated content servers.
+
+Feed interface
+
+Rich cards containing:
+
+Headline.
+
+Source.
+
+Publication date.
+
+Category badge.
+
+Article image where available.
+
+Short summary.
+
+Read Now action.
+
+Save action.
+
+Share action.
+
+Feed requirements
+
+Multiple RSS sources per category.
+
+Feed error handling.
+
+Offline cached headlines.
+
+Duplicate detection.
+
+Feed refresh controls.
+
+Category selection.
+
+Article reading view.
+
+Reading list integration.
+
+Source attribution.
+
+Images must be retrieved from the original permitted sources or article metadata.
+
+Respect image copyright, feed licensing and attribution requirements.
+
+Do not assume that an RSS feed grants unrestricted rights to redistribute its images.
+
+If images are unavailable, use a clean fallback.
+
+14. NEWS NOTIFICATIONS
+
+Use WorkManager for periodic background feed checks.
+
+Create styled notifications containing:
+
+Article headline.
+
+Category badge.
+
+Source.
+
+Image where available.
+
+Read Now.
+
+Save to Reading List.
+
+Share.
+
+Respect Android notification limits and battery optimization.
+
+Make news notifications optional and configurable.
+
+Search Shield notification
+
+Provide an optional ongoing Search Shield summary notification.
+
+Display locally calculated protection information.
+
+Users must be able to disable it in Settings.
+
+Do not create unnecessary persistent notifications.
+
+15. CUSTOM NOTIFICATION SOUNDS
+
+Add sound configuration in Settings for:
+
+Discover News.
+
+Downloads.
+
+Shield Alerts.
+
+Allow selection from:
+
+Built-in chime presets.
+
+System notification sounds.
+
+RingtoneManager.
+
+User-imported audio files.
+
+Use separate Android Notification Channels.
+
+Respect Android notification-channel sound behavior: once a channel is created, users may need to change its sound through Android's system notification settings.
+
+Store imported audio using suitable local storage permissions and content URI handling.
+
+16. HOME SCREEN WIDGETS
+
+Implement Android home screen widgets.
+
+Widget 1: Search widget
+
+Minimal Search 🔍 search bar.
+
+Light/Dark adaptation.
+
+Search engine integration.
+
+Opens Search on tap.
+
+Matching visual identity.
+
+Widget 2: Discover widget
+
+Latest cached headline.
+
+Article image.
+
+Category badge.
+
+Tap to open the article.
+
+Use AppWidgetProvider or Glance, depending on compatibility.
+
+Widgets must work without developer-operated servers.
+
+Use cached local content.
+
+17. CORE BROWSER FEATURES
+
+Implement:
+
+Bookmarks
+
+Add.
+
+Edit.
+
+Delete.
+
+Organize into folders.
+
+Search.
+
+Import/export.
+
+History
+
+Search history.
+
+Clear all.
+
+Delete individual entries.
+
+Delete entries by date.
+
+Exclude private sessions.
+
+Reading list
+
+Save articles.
+
+Offline reading where legally and technically appropriate.
+
+Mark as read.
+
+Delete.
+
+Search.
+
+Share.
+
+Downloads
+
+Implement a full download manager.
+
+Download progress.
+
+Pause where supported.
+
+Resume where supported.
+
+Retry.
+
+Cancel.
+
+Delete.
+
+Open.
+
+Share.
+
+Export.
+
+Queue.
+
+Download location selection.
+
+MIME type detection.
+
+Duplicate detection.
+
+File integrity checks where appropriate.
+
+Download notifications.
+
+Download history.
+
+Storage Access Framework integration.
+
+Do not promise resume when the server does not support range requests.
+
+Private downloads
+
+Private downloads must be separated from normal downloads.
+
+Protect private download access.
+
+Implement optional encrypted private-download storage using Android Keystore-backed encryption.
+
+Support automatic private-download cleanup on exit.
+
+Explain that hashing a PIN alone does not encrypt the files.
+
+Other browser features
+
+Reader Mode.
+
+Find in Page.
+
+Desktop Site.
+
+Force Dark Mode.
+
+Page zoom.
+
+Text size.
+
+Share URL.
+
+Copy page text.
+
+QR code scanning.
+
+Voice search.
+
+Context menus.
+
+Translation integration where supported.
+
+Website-specific preferences.
+
+Customizable homepage.
+
+Reopen closed tabs.
+
+Search suggestions.
+
+Address-bar autocomplete.
+
+18. PASSWORD AUTOFILL AND LOCAL PROFILE
+
+Password management
+
+Implement encrypted local password storage.
+
+Investigate GeckoView's supported autocomplete and storage APIs, including Autocomplete.StorageDelegate where available in the selected version.
+
+Do not invent APIs.
+
+Use Android Keystore-backed encryption.
+
+Prefer authenticated encryption such as AES-256-GCM.
+
+Protect encryption keys against extraction.
+
+Require explicit user approval before saving passwords.
+
+Provide:
+
+Save password prompt.
+
+Update password prompt.
+
+Delete password.
+
+View saved password after authentication.
+
+Website association.
+
+Autofill controls.
+
+Export warning.
+
+Clear all saved passwords.
+
+Never transmit saved passwords to developer servers.
+
+Local sign-in
+
+Provide an optional on-device profile.
+
+Fields:
+
+Name.
+
+Email.
+
+Avatar.
+
+This is a local profile, NOT an external account.
+
+No cloud authentication.
+
+No developer backend.
+
+No external identity provider required.
+
+Optional:
+
+PIN lock.
+
+Biometric authentication.
+
+Profile editing.
+
+Profile deletion.
+
+Do not imply that entering an email creates an online account.
+
+19. INCOGNITO DOWNLOAD PIN LOCK
+
+Implement a separate four-digit PIN for viewing, opening or exporting private downloads.
+
+Requirements:
+
+Salted secure PIN hashing.
+
+Rate limiting.
+
+Failed-attempt delays.
+
+Secure authentication state.
+
+Encrypted private-download files where supported.
+
+No raw PIN storage.
+
+No PIN in logs.
+
+Automatic lock after inactivity.
+
+Use a suitable password-hashing algorithm rather than plain SHA-256.
+
+Explain that four-digit PINs have limited entropy and enforce rate limiting.
+
+20. ENCRYPTION AND LOCAL DATA STORAGE
+
+Use:
+
+Android Keystore.
+
+Authenticated encryption.
+
+AES-256-GCM where appropriate.
+
+Secure key management.
+
+Secure preferences.
+
+Database encryption where sensitive data requires it.
+
+AndroidX Security Crypto has deprecated components, so do not blindly introduce deprecated EncryptedSharedPreferences.
+
+Select a maintained implementation or implement a carefully reviewed Keystore-backed encryption layer.
+
+Data separation
+
+Keep separate storage for:
+
+Normal browsing.
+
+Private browsing.
+
+Passwords.
+
+Local profile.
+
+Downloads.
+
+Bookmarks.
+
+History.
+
+Reading list.
+
+Preferences.
+
+Privacy statistics.
+
+Never store secrets in plaintext.
+
+Do not hardcode encryption keys.
+
+Use database migrations.
+
+Implement secure deletion to the extent supported by Android storage and filesystem behavior.
+
+Do not claim forensic-grade erasure where it cannot be guaranteed.
+
+21. NETWORK SECURITY
+
+AndroidManifest.xml
+
+Set:
+
+android:allowBackup="false".
+
+android:usesCleartextTraffic="false".
+
+Configure strict network_security_config.xml.
+
+Security protections
+
+HTTPS-only mode enabled by default.
+
+Mixed-content blocking.
+
+SSL validation.
+
+Safe redirect handling.
+
+Deep-link URL sanitization.
+
+Intent URL restrictions.
+
+Restricted JavaScript interfaces.
+
+Tapjacking protection using filterTouchesWhenObscured.
+
+Secure WebView-free browser architecture.
+
+No unsafe certificate bypass.
+
+No arbitrary file URI access.
+
+No unrestricted external intent execution.
+
+Allow users to manage HTTPS-only exceptions with clear warnings where necessary.
+
+Permissions
+
+Do not request every Android permission immediately.
+
+Request permissions when the user activates the corresponding feature.
+
+Examples:
+
+Notifications: when enabling notifications or onboarding to notification features.
+
+Microphone: when activating voice search.
+
+Camera: when activating QR scanning.
+
+Location: when a website requests it and the user approves.
+
+File access: through Android Storage Access Framework where possible.
+
+Downloads: through appropriate scoped storage APIs.
+
+Do not request broad storage access unnecessarily.
+
+Do not request permissions that the application does not use.
+
+22. ONBOARDING AND MANDATORY LEGAL ACCEPTANCE
+
+Create a polished first-launch experience.
+
+Step 1: Introduction
+
+Animated Search logo.
+
+Search wordmark.
+
+Short product introduction.
+
+Mandatory legal acceptance
+
+Users must explicitly review and accept:
+
+Terms of Service.
+
+Privacy Policy.
+
+Software Notice.
+
+Requirements:
+
+Scrollable full documents.
+
+Separate checkboxes.
+
+No preselected acceptance.
+
+Explicit Accept & Continue.
+
+Acceptance timestamp.
+
+Legal document version tracking.
+
+Persist acceptance locally.
+
+Do not launch the browser until all mandatory acceptance requirements are fulfilled.
+
+If material legal documents change, require renewed acceptance where appropriate.
+
+Step 2: Search engine selection
+
+Options:
+
+Brave Search.
+
+DuckDuckGo.
+
+Google.
+
+Bing.
+
+Startpage.
+
+Allow changing the default engine later.
+
+Use properly encoded search URLs.
+
+Do not assume search-engine affiliation or API access.
+
+Step 3: Optional local profile
+
+Allow profile creation or skipping.
+
+Step 4: Default browser
+
+Offer Android's supported default-browser selection flow.
+
+Skip this step on Android TV.
+
+Never silently change the default browser.
+
+23. SETTINGS ARCHITECTURE
+
+Create a comprehensive Settings interface.
+
+Organize it into:
+
+General.
+
+Appearance.
+
+Search Engine.
+
+Privacy & Security.
+
+Site Permissions.
+
+Blocklists.
+
+Kids Mode.
+
+Downloads.
+
+Passwords & Autofill.
+
+Media.
+
+Notifications.
+
+Discover.
+
+Low RAM Mode.
+
+Local Profile.
+
+Storage & Data.
+
+Legal & Licenses.
+
+About Search.
+
+Check for Updates.
+
+Provide clear descriptions for security-sensitive settings.
+
+Avoid overwhelming users with technical options.
+
+24. GITHUB AUTO-UPDATER
+
+Create:
+
+GitHubUpdater.kt
+
+Latest release endpoint:
+
+https://api.github.com/repos/sneezerray/search/releases/latest
+
+Support:
+
+Check on launch with sensible frequency limits.
+
+Manual Check for Updates.
+
+Latest version detection.
+
+Version compatibility.
+
+Release notes.
+
+ABI detection.
+
+Appropriate APK download.
+
+Download progress.
+
+SHA-256 verification.
+
+APK signing certificate verification.
+
+Package identity verification.
+
+Android installer integration.
+
+ABI selection
+
+Detect supported device ABIs.
+
+Choose the matching APK.
+
+If an ABI-specific APK is unavailable, select a compatible universal APK.
+
+Do not download an incompatible build.
+
+Security
+
+Verify package name.
+
+Verify signer certificate against a trusted expected identity.
+
+Verify downloaded checksum against independently obtained release metadata.
+
+Use HTTPS.
+
+Handle interrupted downloads.
+
+Avoid installing arbitrary GitHub attachments.
+
+Do not silently install updates.
+
+Android requires user confirmation for ordinary APK installation.
+
+Use REQUEST_INSTALL_PACKAGES only where appropriate and provide the Android system installation flow.
+
+Explain the unknown-app installation permission when required.
+
+Never claim silent installation.
+
+25. LEGAL DOCUMENTATION
+
+Create comprehensive professional documents under:
+
+app/src/main/assets/legal/
+
+Required documents:
+
+terms_of_service.html
+
+privacy_policy.html
+
+software_notice.html
+
+third_party_licenses.html
+
+proprietary_license.html
+
+security_disclaimer.html
+
+Terms of Service
+
+Cover:
+
+Permitted use.
+
+User responsibilities.
+
+Website content.
+
+Third-party services.
+
+Downloads.
+
+Intellectual property.
+
+Security limitations.
+
+Warranty disclaimers.
+
+Limitation of liability, subject to applicable law.
+
+Termination.
+
+Changes to terms.
+
+Contact information.
+
+Privacy Policy
+
+Clearly explain:
+
+No developer-operated servers.
+
+No sale of user data.
+
+No developer-side browsing history collection.
+
+No telemetry.
+
+No hidden analytics.
+
+Local storage architecture.
+
+External website requests.
+
+Search engine data handling.
+
+RSS feed requests.
+
+DNS provider interactions.
+
+Permissions.
+
+Local profile.
+
+Password storage.
+
+Downloads.
+
+Notifications.
+
+Crash handling.
+
+Data deletion.
+
+Contact details.
+
+Do not promise that external websites cannot see user IP addresses or other information inherent in normal internet requests.
+
+Third-party licenses
+
+Include accurate attribution for:
+
+Mozilla GeckoView.
+
+AndroidX.
+
+Kotlin.
+
+Jetpack Compose.
+
+Other bundled dependencies.
+
+Generate an accurate third-party dependency inventory.
+
+Use actual licenses from the dependencies, not invented license descriptions.
+
+Include required MPL 2.0 notices and applicable source-availability obligations for covered components.
+
+Proprietary license
+
+State clearly:
+
+Search is proprietary freeware.
+
+It is free to use, but the application source code is not released under an open-source license.
+
+The developer retains rights to the original Search application code and branding.
+
+Third-party components remain governed by their respective licenses.
+
+Disclose that advertisements may appear in later versions.
+
+Do not imply that third-party licensed code is exclusively owned by the developer.
+
+Software notice
+
+Explain:
+
+Independent software.
+
+No affiliation with Mozilla, Google, Apple, Brave, Microsoft or other brands.
+
+Trademarks belong to their respective owners.
+
+Search uses Mozilla GeckoView.
+
+Security disclaimer
+
+Explain limitations involving:
+
+Malware.
+
+Phishing.
+
+Website content.
+
+Kids Mode.
+
+DNS filtering.
+
+Password storage.
+
+Network security.
+
+Third-party websites.
+
+Browser vulnerabilities.
+
+Use professionally written, respectful legal language.
+
+Do not claim that legal documents have been reviewed by an attorney.
+
+26. README.md
+
+Create a professional README.
+
+Include:
+
+Search introduction.
+
+Feature overview.
+
+Privacy-first architecture.
+
+GeckoView engine.
+
+Android compatibility.
+
+Android TV compatibility.
+
+Low RAM support.
+
+Screenshots section.
+
+Installation instructions.
+
+APK installation.
+
+Permissions explanation.
+
+Security information.
+
+Kids Mode limitations.
+
+Update instructions.
+
+Legal documents.
+
+Third-party attribution.
+
+Proprietary freeware license notice.
+
+Developer contact.
+
+Developer contact:
+
+sneezerray@gmail.com
+
+Brand-safe language
+
+Do not attack, provoke or disparage Chrome, Safari, Brave, Firefox, Google, Mozilla, Apple or any other brand.
+
+Describe Search as an independent browser built using Mozilla GeckoView.
+
+All third-party trademarks belong to their respective owners.
+
+Do not make unsupported superiority claims.
+
+27. GITHUB ACTIONS CI/CD
+
+Create:
+
+.github/workflows/build-apk.yml
+
+Build environment
+
+ubuntu-latest.
+
+Temurin JDK 17.
+
+Gradle wrapper.
+
+Android SDK installation.
+
+Appropriate Android SDK platforms.
+
+Dependency caching.
+
+Triggers
+
+Push to main.
+
+workflow_dispatch.
+
+Debug build
+
+Execute:
+
+./gradlew assembleDebug
+
+Upload:
+
+app/build/outputs/apk/debug/*.apk
+
+as GitHub Actions artifacts.
+
+Additional validation
+
+Run:
+
+Gradle dependency checks.
+
+Kotlin compilation.
+
+Unit tests.
+
+Lint.
+
+Manifest validation.
+
+APK output validation.
+
+Ensure CI fails when compilation fails.
+
+Release pipeline
+
+Create a separate release workflow or release job.
+
+Support:
+
+Release signing.
+
+Versioning.
+
+ABI-specific builds.
+
+Universal APK.
+
+SHA-256 checksums.
+
+Signing verification.
+
+GitHub Release creation.
+
+Release notes.
+
+APK attachments.
+
+Use GitHub Secrets for signing credentials.
+
+Never expose secrets in build logs.
+
+Never publish a release that has not passed validation.
+
+Debug builds must remain separate from production release builds.
+
+28. TESTING AND QUALITY ASSURANCE
+
+Do not consider a feature complete simply because its screen exists.
+
+Every advertised feature must be connected to a working implementation.
+
+Unit tests
+
+Test:
+
+URL sanitization.
+
+Tracking parameter removal.
+
+Search query encoding.
+
+Domain matching.
+
+Blocklist matching.
+
+PIN hashing.
+
+PIN rate limiting.
+
+Encryption/decryption.
+
+Session restoration.
+
+Private browsing isolation.
+
+Tab management.
+
+Download state.
+
+Update verification.
+
+Version comparison.
+
+Integration tests
+
+Test:
+
+GeckoView startup.
+
+Website navigation.
+
+Back/forward.
+
+Normal sessions.
+
+Private sessions.
+
+Media playback.
+
+Permissions.
+
+File uploads.
+
+Downloads.
+
+Notifications.
+
+Kids Mode.
+
+Widget interactions.
+
+GitHub updates.
+
+Security tests
+
+Test:
+
+Invalid certificates.
+
+Mixed content.
+
+Deep-link sanitization.
+
+Intent restrictions.
+
+Tapjacking protections.
+
+Kids Mode bypass attempts.
+
+Private browsing data leakage.
+
+Password encryption.
+
+Private download protection.
+
+Update signature verification.
+
+UI tests
+
+Test:
+
+Dark Mode.
+
+Light Mode.
+
+Startup animation.
+
+Address bar.
+
+Tab overview.
+
+Settings.
+
+Legal acceptance.
+
+Android TV remote navigation.
+
+Accessibility.
+
+Font scaling.
+
+Reduced motion.
+
+Device coverage
+
+Test on:
+
+Android 8 and newer supported versions.
+
+Android 16.
+
+ARM64.
+
+ARMv7 where supported.
+
+3 GB RAM and lower devices.
+
+4 GB RAM devices.
+
+Tablets.
+
+Android TV.
+
+Android TV boxes.
+
+Use emulators where physical hardware is unavailable.
+
+Document untested hardware rather than falsely claiming testing was completed.
+
+29. ACCESSIBILITY AND DEVICE ADAPTATION
+
+Support:
+
+TalkBack.
+
+Accessible labels.
+
+Dynamic font scaling.
+
+High contrast.
+
+Reduced motion.
+
+Keyboard navigation.
+
+External mouse.
+
+D-pad navigation.
+
+Focus indicators.
+
+Landscape.
+
+Portrait.
+
+Tablet layouts.
+
+Foldable devices.
+
+Proper Android back gesture handling.
+
+The interface must remain usable without animations or blur effects.
+
+30. IMPLEMENTATION PHASES
+
+Do not attempt to implement the entire application in one uncontrolled operation.
+
+Work in the following phases.
+
+Phase 1 — Repository and engine foundation
+
+Audit repository.
+
+Create new GitHub repository.
+
+Preserve original repository.
+
+Configure Gradle.
+
+Integrate GeckoView.
+
+Build browser navigation.
+
+Implement sessions.
+
+Implement tabs.
+
+Implement bookmarks.
+
+Implement history.
+
+Implement downloads.
+
+Exit condition: Working GeckoView browser with successful debug build.
+
+Phase 2 — Privacy and security
+
+HTTPS-only.
+
+Blocklists.
+
+Privacy shields.
+
+Private browsing isolation.
+
+Secure local storage.
+
+Password management.
+
+Kids Mode foundation.
+
+Security configuration.
+
+Exit condition: Functional privacy controls and passing security tests.
+
+Phase 3 — Visual experience
+
+Safari-inspired interface.
+
+Liquid loading bar.
+
+Animated logo.
+
+Home screen.
+
+Tab overview.
+
+Dark/Light themes.
+
+Responsive layouts.
+
+Exit condition: Complete functional interface connected to the actual browser engine.
+
+Phase 4 — Advanced functionality
+
+Media.
+
+PiP.
+
+Background playback.
+
+Reader Mode.
+
+Voice search.
+
+Discover.
+
+Notifications.
+
+Local profile.
+
+Widgets.
+
+Exit condition: Functional advanced features with appropriate permissions and tests.
+
+Phase 5 — Device support
+
+Android TV.
+
+Low RAM Mode.
+
+Tablets.
+
+Accessibility.
+
+Performance optimization.
+
+Exit condition: Responsive and tested device-specific interfaces.
+
+Phase 6 — Legal and release infrastructure
+
+Mandatory onboarding.
+
+Legal documents.
+
+README.
+
+GitHub updater.
+
+CI/CD.
+
+Signing.
+
+Release workflows.
+
+Final QA.
+
+Exit condition: Validated release-ready project.
+
+At the end of each phase:
+
+Run compilation.
+
+Run applicable tests.
+
+Fix all errors.
+
+Review changes.
+
+Commit working changes.
+
+Document completed functionality.
+
+Move to the next phase.
+
+Do not move forward while unresolved critical build errors remain.
+
+31. STRICT NO-FAKE-FUNCTIONALITY POLICY
+
+This is mandatory.
+
+Never:
+
+Add buttons that do nothing.
+
+Add fake download progress.
+
+Display invented privacy statistics.
+
+Simulate media playback.
+
+Create fake update notifications.
+
+Pretend a PIN protects unencrypted files.
+
+Pretend Kids Mode guarantees complete content filtering.
+
+Pretend password storage is encrypted when it is not.
+
+Display unsupported functionality as completed.
+
+Leave critical TODO stubs.
+
+Hide compilation errors.
+
+Suppress exceptions without proper handling.
+
+Implement placeholder security controls.
+
+If a feature cannot be implemented using available stable APIs:
+
+Research the actual API.
+
+Attempt a supported implementation.
+
+Document the limitation.
+
+Provide a safe alternative if possible.
+
+Clearly identify the feature as unavailable.
+
+Do not invent GeckoView methods or dependencies.
+
+32. FINAL PROJECT STRUCTURE
+
+Organize the project cleanly.
+
+Suggested architecture:
+
+app/src/main/java/com/sneezerray/search/
+
+browser/
+
+engine/
+
+tabs/
+
+navigation/
+
+privacy/
+
+security/
+
+downloads/
+
+bookmarks/
+
+history/
+
+readinglist/
+
+passwords/
+
+profile/
+
+kids/
+
+media/
+
+discover/
+
+notifications/
+
+widgets/
+
+settings/
+
+updater/
+
+onboarding/
+
+legal/
+
+tv/
+
+ui/
+
+data/
+
+database/
+
+utils/
+
+Adapt the structure to the existing project rather than unnecessarily creating duplicate packages.
+
+33. FINAL ACCEPTANCE CRITERIA
+
+Search is not finished until the following are verified.
+
+Browser
+
+GeckoView is the actual rendering engine.
+
+Normal browsing works.
+
+Private browsing works.
+
+Multi-tab functionality works.
+
+Bookmarks and history work.
+
+Downloads work.
+
+Websites render correctly.
+
+Media works where supported.
+
+Privacy
+
+HTTPS-only works.
+
+Blocklists work.
+
+Privacy dashboard reports actual statistics.
+
+Private sessions are isolated.
+
+Sensitive storage is encrypted.
+
+No hidden telemetry exists.
+
+No developer-operated backend exists.
+
+Interface
+
+Safari-inspired glass interface works.
+
+Light and Dark themes work.
+
+Loading bar uses actual progress.
+
+Startup animation works.
+
+Responsive layouts work.
+
+Advanced features
+
+Kids Mode works with authentication.
+
+Low RAM Mode works.
+
+Media notifications work.
+
+Discover works with public feeds.
+
+Widgets work.
+
+Local profile works.
+
+Password storage works.
+
+Legal
+
+Mandatory acceptance works.
+
+Legal documents exist.
+
+Third-party licenses are accurately attributed.
+
+Proprietary freeware notice is included.
+
+README is complete.
+
+Build
+
+Debug APK builds.
+
+Universal APK builds.
+
+Supported ABI builds succeed.
+
+Release build succeeds.
+
+Signing verification succeeds.
+
+GitHub Actions succeeds.
+
+Updater verifies releases.
+
+Repository
+
+New repository is sneezerray/search.
+
+Original sneezerray/Search- remains untouched.
+
+All source files are committed.
+
+No secrets are committed.
+
+README and legal documents are included.
+
+34. FINAL REPORT REQUIRED FROM OPENCODE
+
+When implementation is complete, provide a detailed report containing:
+
+Repository created and its URL.
+
+Original repository preservation confirmation.
+
+Browser engine and GeckoView version.
+
+Android SDK configuration.
+
+Complete list of created files.
+
+Complete list of modified files.
+
+Features fully implemented.
+
+Features partially implemented.
+
+Features not implemented and why.
+
+Security architecture.
+
+Privacy architecture.
+
+Legal documents created.
+
+Tests executed.
+
+Tests passed and failed.
+
+Devices/emulators tested.
+
+Build results.
+
+APK filenames and ABI information.
+
+APK signing status.
+
+GitHub Actions status.
+
+Release updater status.
+
+Known limitations.
+
+Exact instructions for the next development step.
+
+Do not claim the repository is production-ready if any critical acceptance criterion remains unmet.
+
+If something is incomplete, explicitly report it.
+
+FINAL DIRECTIVE
+
+Build Search as a genuine, standalone GeckoView browser, not a WebView wrapper and not a UI prototype.
+
+Prioritize:
+
+Correct browser engine implementation.
+
+Security and privacy.
+
+Reliability.
+
+Performance.
+
+User experience.
+
+Android and Android TV compatibility.
+
+Legal compliance.
+
+Maintainability.
+
+Use the developer's provided assets and visual references.
+
+Make sensible engineering decisions without repeatedly asking questions about details already specified.
+
+Do not sacrifice working functionality to produce attractive screenshots.
+
+Do not overwrite the original repository.
+
+Do not commit secrets.
+
+Do not invent APIs.
+
+Do not hide incomplete features.
+
+The final deliverable must be a complete, buildable, tested, legally documented and release-ready Android browser project in sneezerray/search, with a successful GitHub Actions APK build.
+
+Developer: Sneezer Ray
+Contact: sneezerray@gmail.com
+
+Project name: SEARCH.
+
+Building what's next.
+

@@ -33,10 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
-import com.sneezerray.search.data.model.ThemeMode
 import com.sneezerray.search.ui.BrowserSheet
 import com.sneezerray.search.ui.BrowserViewModel
 import com.sneezerray.search.ui.theme.SearchBrowserTheme
+import com.sneezerray.search.ui.theme.isDarkTheme
 import com.sneezerray.search.updates.UpdateUiState
 
 @Composable
@@ -89,9 +89,7 @@ fun SearchBrowserApp(
 
     val currentTab = activeTab
     val isIncognito = currentTab?.isIncognito == true
-    val systemDark = isSystemInDarkTheme()
-    val isDarkTheme = isIncognito || settings.themeMode == ThemeMode.DARK ||
-        (settings.themeMode == ThemeMode.SYSTEM && systemDark)
+    val isDark = isDarkTheme(settings.themeMode, isIncognito, isSystemInDarkTheme())
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -156,9 +154,7 @@ fun SearchBrowserApp(
             }
         ) { innerPadding ->
             Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(bottom = if (inPictureInPicture) 0.dp else 0.dp)
+                modifier = Modifier.fillMaxSize()
             ) {
                 // Main Content Layer: Homepage or WebView
                 if (currentTab.isHomePage) {
@@ -193,7 +189,7 @@ fun SearchBrowserApp(
                             .fillMaxSize()
                             .padding(
                                 top = innerPadding.calculateTopPadding(),
-                                bottom = if (inPictureInPicture) 0.dp else 96.dp
+                                bottom = if (inPictureInPicture) 0.dp else BrandTokens.FloatingBarClearance
                             )
                     ) {
                         AndroidView(
@@ -206,7 +202,7 @@ fun SearchBrowserApp(
                                 }
                             },
                             update = { container ->
-                                val wv: WebView = viewModel.getOrCreateWebViewForTab(currentTab, isDarkTheme)
+                                val wv: WebView = viewModel.getOrCreateWebViewForTab(currentTab, isDark)
                                 if (container.childCount != 1 || container.getChildAt(0) !== wv) {
                                     container.removeAllViews()
                                     (wv.parent as? ViewGroup)?.removeView(wv)

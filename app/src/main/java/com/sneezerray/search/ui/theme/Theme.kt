@@ -1,17 +1,21 @@
 package com.sneezerray.search.ui.theme
 
+import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.sneezerray.search.data.model.ThemeMode
 
 object SearchBrandColors {
@@ -20,10 +24,24 @@ object SearchBrandColors {
     val GoogleYellow = Color(0xFFFBBC05)
     val GoogleGreen = Color(0xFF34A853)
     val DeepBlue = Color(0xFF1967D2)
+    val ExtensionPurple = Color(0xFF9334E6)
+    val NeutralIcon = Color(0xFF5F6368)
+
+    // Aurora palette sampled from the developer-provided UI reference images.
+    val AuroraPurple = Color(0xFF7C3F90)
+    val AuroraIndigo = Color(0xFF27386F)
+    val AuroraCyan = Color(0xFF247384)
 
     val SignatureBrush = Brush.linearGradient(
         colors = listOf(GoogleBlue, GoogleRed, GoogleYellow, GoogleGreen)
     )
+    val AuroraBrush = Brush.linearGradient(
+        colors = listOf(AuroraPurple, AuroraIndigo, AuroraCyan)
+    )
+    val PrivateBrush = Brush.linearGradient(
+        colors = listOf(Color(0xFF3C445C), Color(0xFF5F6B8A), Color(0xFF8A94A8))
+    )
+    val GroupPalette = listOf(GoogleBlue, GoogleRed, GoogleYellow, GoogleGreen, ExtensionPurple)
     val CoolBrush = Brush.linearGradient(
         colors = listOf(GoogleBlue, Color(0xFF2B9AE8), GoogleGreen)
     )
@@ -92,17 +110,17 @@ private val DarkColors = darkColorScheme(
     onTertiary = Color(0xFF601410),
     tertiaryContainer = Color(0xFF5F1F1A),
     onTertiaryContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0F1115),
-    onBackground = Color(0xFFE6E8EC),
-    surface = Color(0xFF181A20),
-    onSurface = Color(0xFFE6E8EC),
-    surfaceVariant = Color(0xFF252830),
-    onSurfaceVariant = Color(0xFFC2C7CF),
+    background = Color(0xFF070E1E),
+    onBackground = Color(0xFFE6E8F2),
+    surface = Color(0xFF161D2E),
+    onSurface = Color(0xFFE6E8F2),
+    surfaceVariant = Color(0xFF28303D),
+    onSurfaceVariant = Color(0xFFC2C7D6),
     surfaceTint = Color(0xFF8AB4F8),
     inverseSurface = Color(0xFFE6E8EC),
     inverseOnSurface = Color(0xFF2E3034),
-    outline = Color(0xFF414751),
-    outlineVariant = Color(0xFF2F343C),
+    outline = Color(0xFF3E4859),
+    outlineVariant = Color(0xFF2B3340),
     error = Color(0xFFF28B82),
     onError = Color(0xFF601410),
     errorContainer = Color(0xFF5F1F1A),
@@ -123,11 +141,11 @@ private val IncognitoColors = darkColorScheme(
     onTertiary = Color(0xFF3A1412),
     tertiaryContainer = Color(0xFF4A2724),
     onTertiaryContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0D1017),
+    background = Color(0xFF0C0E1B),
     onBackground = Color(0xFFE8EAF0),
-    surface = Color(0xFF171B25),
+    surface = Color(0xFF1C1E30),
     onSurface = Color(0xFFE8EAF0),
-    surfaceVariant = Color(0xFF252B3A),
+    surfaceVariant = Color(0xFF2D3044),
     onSurfaceVariant = Color(0xFFC3C9D6),
     surfaceTint = Color(0xFFA8C7FA),
     inverseSurface = Color(0xFFE8EAF0),
@@ -222,6 +240,17 @@ private val SearchTypography = Typography(
     )
 )
 
+fun isDarkTheme(
+    themeMode: ThemeMode,
+    isIncognito: Boolean,
+    systemDark: Boolean
+): Boolean = when {
+    isIncognito -> true
+    themeMode == ThemeMode.DARK -> true
+    themeMode == ThemeMode.LIGHT -> false
+    else -> systemDark
+}
+
 @Composable
 fun SearchBrowserTheme(
     themeMode: ThemeMode,
@@ -229,11 +258,27 @@ fun SearchBrowserTheme(
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
-    val useDark = when {
-        isIncognito -> true
-        themeMode == ThemeMode.DARK -> true
-        themeMode == ThemeMode.LIGHT -> false
-        else -> systemDark
+    val useDark = isDarkTheme(themeMode, isIncognito, systemDark)
+
+    val activity = LocalContext.current as? Activity
+    DisposableEffect(useDark, activity) {
+        val controller = activity?.let { WindowCompat.getInsetsController(it, it.window.decorView) }
+        val previousStatus = controller?.isAppearanceLightStatusBars
+        val previousNavigation = controller?.isAppearanceLightNavigationBars
+        controller?.let { insetsController ->
+            insetsController.isAppearanceLightStatusBars = !useDark
+            insetsController.isAppearanceLightNavigationBars = !useDark
+        }
+        onDispose {
+            controller?.let { insetsController ->
+                if (previousStatus != null) {
+                    insetsController.isAppearanceLightStatusBars = previousStatus
+                }
+                if (previousNavigation != null) {
+                    insetsController.isAppearanceLightNavigationBars = previousNavigation
+                }
+            }
+        }
     }
 
     val scheme = when {

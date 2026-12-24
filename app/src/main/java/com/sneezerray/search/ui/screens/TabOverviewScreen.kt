@@ -65,6 +65,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
@@ -381,9 +382,7 @@ fun TabOverviewScreen(
     }
 }
 
-private val BrandGradientsPrivate: Brush = Brush.linearGradient(
-    listOf(Color(0xFF3C445C), Color(0xFF5F6B8A), Color(0xFF8A94A8))
-)
+private val BrandGradientsPrivate: Brush = SearchBrandColors.PrivateBrush
 
 @Composable
 private fun TabFilterChip(
@@ -535,7 +534,7 @@ private fun TabPreviewCard(
                             Text(
                                 text = group.name,
                                 style = MaterialTheme.typography.labelSmall,
-                                color = Color(group.colorHex),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
                             )
                         }
@@ -592,7 +591,7 @@ private fun GroupNameDialog(
     onConfirm: (String, Long) -> Unit
 ) {
     var name by remember { mutableStateOf(initialName) }
-    val palette = listOf(0xFF4285F4L, 0xFFEA4335L, 0xFFFBBC05L, 0xFF34A853L, 0xFF9C27B0L)
+    val palette = SearchBrandColors.GroupPalette.map { it.toArgb().toLong() }
     var selectedColor by remember { mutableLongStateOf(palette.first()) }
 
     AlertDialog(

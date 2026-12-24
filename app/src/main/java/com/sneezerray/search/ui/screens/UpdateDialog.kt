@@ -65,7 +65,7 @@ fun UpdateDialog(
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(5.dp)
+                        .height(BrandTokens.AccentStripeHeight)
                         .background(SearchBrandColors.SignatureBrush)
                 )
                 Column(
@@ -222,17 +222,17 @@ private fun UpdateDialogActions(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Button(onClick = onUpdateNow, modifier = Modifier.weight(1f)) {
+                Button(onClick = onUpdateNow, modifier = Modifier.weight(1f), shape = BrandShape.Pill) {
                     Text("Update Now")
                 }
-                TextButton(onClick = onLater, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = onLater, modifier = Modifier.weight(1f), shape = BrandShape.Pill) {
                     Text("Later")
                 }
             }
         }
 
         is UpdateUiState.Downloading, is UpdateUiState.Verifying -> {
-            OutlinedButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = onLater, modifier = Modifier.fillMaxWidth(), shape = BrandShape.Pill) {
                 Text("Cancel")
             }
         }
@@ -246,13 +246,13 @@ private fun UpdateDialogActions(
                     text = "Android needs permission to install updates from outside the Play Store. Enable it for Search, then continue.",
                     style = MaterialTheme.typography.bodyMedium
                 )
-                Button(onClick = onOpenInstallSettings, modifier = Modifier.fillMaxWidth()) {
+                Button(onClick = onOpenInstallSettings, modifier = Modifier.fillMaxWidth(), shape = BrandShape.Pill) {
                     Text("Open install settings")
                 }
-                OutlinedButton(onClick = onInstallNow, modifier = Modifier.fillMaxWidth()) {
+                OutlinedButton(onClick = onInstallNow, modifier = Modifier.fillMaxWidth(), shape = BrandShape.Pill) {
                     Text("Install now")
                 }
-                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onLater, modifier = Modifier.fillMaxWidth(), shape = BrandShape.Pill) {
                     Text("Later")
                 }
             }
@@ -263,10 +263,10 @@ private fun UpdateDialogActions(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Button(onClick = onRetry, modifier = Modifier.weight(1f)) {
+                Button(onClick = onRetry, modifier = Modifier.weight(1f), shape = BrandShape.Pill) {
                     Text("Retry")
                 }
-                TextButton(onClick = onLater, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = onLater, modifier = Modifier.weight(1f), shape = BrandShape.Pill) {
                     Text("Close")
                 }
             }
