@@ -1,5 +1,7 @@
 # Search — Android Search Browser
 
+[![Build APK](https://github.com/sneezerray/search/actions/workflows/build-apk.yml/badge.svg)](https://github.com/sneezerray/search/actions/workflows/build-apk.yml)
+
 **Developed by Sneezer Ray**  
 **Package ID:** `com.sneezerray.search`  
 **Compile SDK / Target SDK:** 36 (minSdk 26)  
@@ -16,7 +18,7 @@ Search is a native Android browser built in Kotlin with Jetpack Compose (Materia
 - **Floating Bottom Address Bar:** Rounded capsule with gradient loading progress reflecting GeckoView page load progress, expandable omnibox, copy/paste/clear, search & history suggestions, back/forward, reload/stop, home, tab counter, and overflow menu.
 - **Tabs & Tab Groups:** Card-based tab overview, normal and incognito tabs with session isolation, duplicate tab, restore closed tabs, color-coded tab groups, and session persistence.
 - **Privacy & Content Blocking:** Built-in ad/tracker host blocklists, custom rules, per-site allowlist and stats, per-origin Camera/Mic/Location permissions, granular Clear Browsing Data, AES-256-GCM encrypted local backup/restore, and optional HTTPS WebDAV sync.
-- **In-App Updates:** Checks the GitHub releases API of this repository for signed APK updates with mandatory SHA-256 verification.
+- **In-App Updates:** Checks the public GitHub releases API of this repository for APK updates with mandatory SHA-256 verification.
 - **Custom Notification Sound:** CC0-licensed "Nudge" chime on the download notification channel (attribution in `docs/ASSETS.md`).
 
 ## Project Structure
@@ -43,10 +45,29 @@ Locally (requires JDK 17, Android SDK platform 36 and build-tools 36.0.0):
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`. Install on a connected device with `./gradlew installDebug`.
+ABI split debug APKs are produced under `app/build/outputs/apk/debug/` (`app-universal-debug.apk`, `app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`). CI generates `checksums.txt` for all APKs and uploads them as the `search-debug-apk` artifact. Install on a connected device with `./gradlew installDebug`.
 
 See `docs/RECOVERY_NOTES.md` for recovery details and `docs/ASSETS.md` for developer asset imports and CC0 sound attribution.
 
-## Releases
+## Beta Release (BETA — PRE-RELEASE)
 
-Beta builds are published as **pre-releases** tagged `v2.0.0-beta.1` with checksums and debug/ABI APKs attached by GitHub Actions. Beta releases are not stable production builds.
+The verified beta pre-release is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `versionCode 2`, `versionName 2.0.0-beta.1`):
+
+- Release page: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.1
+- Universal debug APK: https://github.com/sneezerray/search/releases/download/v2.0.0-beta.1/app-universal-debug.apk
+- ABI APKs: `app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`
+- SHA-256 checksums: `checksums.txt` (also embedded in the release notes)
+- Full notes and installation instructions: `docs/BETA_RELEASE_NOTES.md`
+
+Publishing is automated by `.github/workflows/release-beta.yml` after the build and unit tests pass. Beta builds are debug-signed for testing only and are **not** stable production releases.
+
+## Known Limitations
+
+- Chrome Web Store extensions and `chrome.*` APIs are not supported; local UserScript definitions are parsed and matched but not injected into GeckoView pages in this beta.
+- Reader mode uses an on-device HTML text extraction fallback instead of native GeckoView reader mode.
+- GeckoView `145.0.20251124145406` is pinned to stay compatible with compile/target SDK 36, AGP 8.13.2, and Kotlin 2.2.20.
+- No developer-operated backend, telemetry, or release signing keys are included in this repository; external websites, search engines, DNS operators, and network providers still see normal connection metadata.
+
+## Legal
+
+Bundled in-app legal pages and `app/src/main/assets/legal/`: Terms of Service, Privacy Policy, Software Notice, Proprietary License, Third-Party Licenses (including Mozilla GeckoView MPL 2.0 attribution), and Security Disclaimer. Search is proprietary freeware, not open source.
