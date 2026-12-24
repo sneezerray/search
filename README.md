@@ -3,7 +3,7 @@
 **Developed by Sneezer Ray**  
 **Package ID:** `com.sneezerray.search`  
 **Compile SDK / Target SDK:** 36 (minSdk 26)  
-**Browser engine:** Mozilla GeckoView (`org.mozilla.geckoview:geckoview`)  
+**Browser engine:** Mozilla GeckoView `145.0.20251124145406` (MPL 2.0)  
 **Repository:** https://github.com/sneezerray/search  
 **License:** Proprietary freeware — NOT open source (see `LICENSE`)
 
@@ -25,6 +25,7 @@ Search is a native Android browser built in Kotlin with Jetpack Compose (Materia
 | --- | --- |
 | `app/` | Android application module (Kotlin/Compose sources, manifest, resources, assets, Room schema, unit tests) |
 | `gradle/` | Gradle wrapper and version catalog (`libs.versions.toml`) |
+| `app/src/main/assets/legal/` | Terms of Service, Privacy Policy, Software Notice, Proprietary License, Third-Party Licenses, Security Disclaimer |
 | `docs/` | Inspection, recovery notes, asset inventory, and architecture documentation |
 | `search assets/` | Developer-supplied UI reference images, icon, and instruction files |
 | `.github/workflows/` | GitHub Actions CI for debug APK builds and release pipeline |
