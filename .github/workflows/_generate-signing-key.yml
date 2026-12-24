@@ -1,0 +1,33 @@
+name: Generate signing key (temporary)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate JKS keystore and random credentials
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          pass="$(head -c 64 /dev/urandom | base64 | tr -dc 'A-Za-z0-9' | cut -c1-32)"
+          alias_name="search-beta"
+          keytool -genkeypair -storetype JKS -keystore out/search-beta.jks \
+            -storepass "$pass" -keypass "$pass" -alias "$alias_name" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Search Beta, OU=Search, O=Sneezer Ray, L=Unknown, ST=Unknown, C=US"
+          base64 -w0 out/search-beta.jks > out/keystore.b64
+          printf '%s' "$pass" > out/password.txt
+          printf '%s' "$alias_name" > out/key_alias.txt
+          keytool -list -keystore out/search-beta.jks -storepass "$pass" -alias "$alias_name"
+
+      - name: Upload temporary key material
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-new-signing-key
+          path: out/
+          retention-days: 1
