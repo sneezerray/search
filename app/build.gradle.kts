@@ -80,8 +80,10 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    kotlinOptions {
-        jvmTarget = "17"
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+        }
     }
 
     buildFeatures {
@@ -102,8 +104,6 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
-    // Room schema generation can race across ABI/release KSP workers when incremental caches are reused.
-    incremental = false
 }
 
 dependencies {

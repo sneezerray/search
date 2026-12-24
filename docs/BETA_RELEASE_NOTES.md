@@ -2,14 +2,16 @@
 
 Package `com.sneezerray.search`, Android 8.0 / API 26+, compile and target SDK 36.
 
-This is the first GeckoView-based beta of Search. It is intended for testing and feedback; expect beta defects and incomplete parity with desktop browsers.
+This GeckoView-based beta (2.0.0 Beta 3) is intended for testing and feedback; expect beta defects and incomplete parity with desktop browsers.
 
 ## New features and changes
 
-- **Mozilla GeckoView engine**: Android WebView has been completely removed. Tabs now run on `GeckoSession` / `GeckoView` with a shared `GeckoRuntime`, GeckoView content blocking, permission and prompt delegates, download interception, SSL/load-error handling, find-in-page via `SessionFinder`, and incognito private-mode sessions.
-- **Privacy controls**: host-based ad/tracker blocking lists, custom block patterns, HTTPS-only mode, global privacy control, safe browsing / tracking protection settings, and per-site permission memory.
-- **Local-first features**: tab management and tab pool, bookmarks, browsing/search history, downloads manager with notification chime, reader-mode extraction, RSS/Discover feed, settings/backup/WebDAV sync, and local UserScript definitions.
-- **Legal documentation**: bundled HTML documents under `app/src/main/assets/legal/` (Terms of Service, Privacy Policy, Software Notice, Proprietary License, Third-Party Licenses, Security Disclaimer), plus in-app Privacy Policy and Terms pages.
+- **Mozilla GeckoView engine**: Android WebView has been completely removed. Tabs now run on `GeckoSession` / `GeckoView` with a shared `GeckoRuntime`, GeckoView content blocking, permission and prompt delegates, download interception, SSL/load-error handling, find-in-page via `SessionFinder`, incognito private-mode sessions, adaptive theme-colour loading progress, and seasonal ambient palettes.
+- **Privacy controls**: host-based ad/tracker blocking lists, custom block patterns, HTTPS-First mode, global privacy control, safe browsing / tracking protection settings, and per-site permission memory. Contextual-only permissions; `POST_NOTIFICATIONS` is never requested at launch.
+- **Local-first features**: tab management and tab pool, bookmarks, browsing/search history, resumable downloads (pause/resume/cancel/retry, Range/ETag, speed/ETA notifications, CC0 chime), reader-mode extraction, RSS/Discover feed with thumbnails and on-device history ranking, optional approximate-location weather (Open-Meteo, ~11 km, 45-minute cache), optional once-a-day 6 PM reminder (max once/day), one offline "Pipe Pathway" puzzle, settings/backup/WebDAV sync, home-screen overview widget, and local UserScript definitions.
+- **Kids Mode (ages 9–12)**: allowlist-only HTTPS browsing with YouTube Kids, PBS Kids, Khan Academy Kids, and Scratch for parent review, biometric / Android device-credential parent authentication, and disabled private tabs, downloads, Discover, and external links.
+- **Legal acceptance (version 3)**: mandatory first-launch separate acceptance of Terms of Service, Privacy Policy, and Software Notice, with full bundled HTML documents under `app/src/main/assets/legal/` readable in-app and in Settings → About & legal.
+- **Storage optimization**: WebP brand icon, compressed JNI libraries, and ABI-only APK splits (arm64-v8a, armeabi-v7a, x86_64) without removing features or ABIs.
 
 ## Known limitations
 
@@ -23,9 +25,9 @@ This is the first GeckoView-based beta of Search. It is intended for testing and
 
 ## Installation instructions
 
-1. Download **Search-universal-debug.apk** or the ABI-specific APK matching your device (`Search-arm64-v8a-debug.apk`, `Search-armeabi-v7a-debug.apk`, or `Search-x86_64-debug.apk`).
+1. Download the ABI-specific APK matching your device (`Search-arm64-v8a-debug.apk`, `Search-armeabi-v7a-debug.apk`, or `Search-x86_64-debug.apk`).
 2. Verify the file against `checksums.txt` (`sha256sum -c checksums.txt`).
-3. Allow installation from this source when Android prompts, then install the APK (for example: `adb install -r Search-universal-debug.apk`).
+3. Allow installation from this source when Android prompts, then install the APK (for example: `adb install -r Search-arm64-v8a-debug.apk`).
 4. Future prereleases signed with the same persistent key can upgrade in place.
 
 ## Testing disclaimer

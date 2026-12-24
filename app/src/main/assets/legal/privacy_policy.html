@@ -12,14 +12,14 @@ a{color:#7cc4ff}p,li{max-width:70ch}
 </head>
 <body>
 <h1>Search — Privacy Policy</h1>
-<p><strong>Developer:</strong> Sneezer Ray &nbsp;|&nbsp; <strong>Application:</strong> Search (com.sneezerray.search) &nbsp;|&nbsp; <strong>Version:</strong> 2.0.0 Beta 1</p>
-<p>Search is a local-first browser built on Mozilla GeckoView. There is no developer-operated backend, no account, no telemetry, no hidden analytics, and no developer-side collection or sale of browsing data.</p>
+<p><strong>Developer:</strong> Sneezer Ray &nbsp;|&nbsp; <strong>Application:</strong> Search (com.sneezerray.search) &nbsp;|&nbsp; <strong>Version:</strong> 2.0.0 Beta 3 (Legal version 3)</p>
+<p>Search is a local-first browser built on Mozilla GeckoView. There is no developer-operated backend, no account, no telemetry, no hidden analytics, no cloud sync, and no developer-side collection or sale of browsing data. No browser extensions marketplace is included.</p>
 
 <h2>1. No Developer Servers</h2>
-<p>The developer does not operate servers that collect your browsing history, searches, downloads, or credentials. Search checks the public GitHub releases API of this repository solely to detect available application updates, and requests public RSS/Atom feeds only when the Discover feed is enabled. GitHub and feed publishers receive normal HTTP request metadata (including your IP address) as with any network request.</p>
+<p>The developer does not operate servers that collect your browsing history, searches, downloads, or credentials. Search checks the public GitHub releases API of this repository solely to detect available application updates, and requests public RSS/Atom feeds, weather data, and thumbnails only when those optional features are enabled. GitHub, feed publishers, image hosts, and Open-Meteo receive normal HTTP request metadata (including your IP address) as with any network request.</p>
 
 <h2>2. Local Storage Architecture</h2>
-<p>Bookmarks, browsing history, search history, tab session state, site permission decisions, content-blocking rules, downloads metadata, and settings are stored locally on your device using Room and DataStore. GeckoView manages its own local cookie jars, cache, and site storage. Encrypted backup files are created only when you export them with a passphrase, using Android Keystore-backed encryption; the file stays on your device unless you choose to share it.</p>
+<p>Bookmarks, browsing history, search history, tab session state, site permission decisions, content-blocking rules, download records (including resumable transfer state), weather cache, Discover cache, and settings are stored locally on your device using Room and DataStore. GeckoView manages its own local cookie jars, cache, and site storage. Optional WebDAV credentials are stored in Android Keystore-backed EncryptedSharedPreferences and used only with the server you configure. Encrypted backup files are created only when you export them with a passphrase; the file stays on your device unless you choose to share it.</p>
 
 <h2>3. Web Requests and Third Parties</h2>
 <p>When you visit a website, Search sends standard requests directly from your device to that site and its resources. Websites, DNS resolvers, ISPs, and network operators can observe normal connection metadata such as IP address, requested host, and timing. Content blocking filters requests locally on your device; it does not anonymize your traffic or route it through a developer proxy. Optional WebDAV sync communicates only with the server you explicitly configure and does not pass through developer infrastructure.</p>
@@ -27,26 +27,42 @@ a{color:#7cc4ff}p,li{max-width:70ch}
 <h2>4. Search Engines</h2>
 <p>Queries typed in the address bar are sent to the search engine you selected (Google by default; DuckDuckGo, Bing, Startpage, and Brave are available). That provider receives the query and standard request metadata under its own privacy policy. Voice search uses Android's RecognizerIntent and the speech service configured on your device.</p>
 
-<h2>5. RSS / Discover Feed</h2>
-<p>If enabled, Search fetches public RSS/Atom feed URLs from the publishers' servers directly. Disabling Discover stops those requests. Feed providers see your IP address and standard request headers.</p>
+<h2>5. RSS / Discover Feed and Local Personalization</h2>
+<p>If enabled, Search fetches public RSS/Atom feed URLs and any article thumbnail images directly from the publishers' servers. Local personalization is optional and uses only your on-device browsing history titles to rank cached headlines; no history is uploaded. Disabling Discover or local personalization stops those requests or ranking. Feed providers see your IP address and standard request headers.</p>
 
-<h2>6. Permissions</h2>
-<p>Search requests only the Android permissions needed for features you use: Internet and network state for browsing; Camera, Microphone, and Location only when a website requests the corresponding capability and you approve it; Notifications for download and update notices; Install Packages only when you explicitly choose to install an APK update. Site permission decisions are stored locally and can be reset in Settings.</p>
+<h2>6. Permissions (Contextual Only)</h2>
+<p>Search requests only the Android permissions needed for features you use, and never asks for notification permission at launch:</p>
+<ul>
+<li>Internet and network state for browsing.</li>
+<li>Camera, Microphone, and Location only when a website requests the corresponding capability and you approve it; site decisions are stored locally and can be reset in Settings.</li>
+<li><strong>Approximate location (ACCESS_COARSE_LOCATION)</strong> only after you enable the weather card, widget weather, or weather setting. Coarse coordinates are rounded to about 0.1 degrees (roughly 11 km) before being sent to Open-Meteo, and cached locally for 45 minutes.</li>
+<li><strong>Notifications (POST_NOTIFICATIONS)</strong> only when you opt in to the once-a-day reminder, or when Android requires a runtime grant for download/update notices after a feature action.</li>
+<li>Install Packages only when you explicitly choose to install an APK update.</li>
+</ul>
 
 <h2>7. Passwords and Local Profile</h2>
 <p>Search does not include a cloud-synced password manager. GeckoView maintains a local browser profile for site data. Avoid saving sensitive credentials on shared or untrusted devices.</p>
 
-<h2>8. Downloads and Notifications</h2>
-<p>Downloads are written to device storage and tracked in a local Room database. A notification chime (CC0 "Nudge" by Google) plays on the download notification channel where supported by Android. Notification permissions are controlled by you in Android system settings.</p>
+<h2>8. Downloads, Notifications, and Widgets</h2>
+<p>Downloads are written to device storage and tracked in a local Room database with resumable transfer state. Search supports pause, resume, cancel, and retry without a background developer service. Download and reminder notifications use local Android channels; a notification chime (CC0 "Nudge" by Google) plays on the download channel where supported by Android. Non-media notification sounds are enabled by default where Android permits and can be changed or muted per channel in Android system settings. The optional home-screen widget reads only this device's locally cached shortcuts, weather, privacy counts, and Discover headline; it never contacts developer servers.</p>
 
-<h2>9. Crash Handling</h2>
+<h2>9. Kids Mode (Ages 9–12)</h2>
+<p>Kids Mode is an optional, allowlist-only browsing mode. It permits HTTPS navigation only to domains approved by a parent (starting with YouTube Kids, PBS Kids, Khan Academy Kids, and Scratch for parent review), disables private tabs, downloads, Discover, external app links, and site permission prompts, and requires biometric or Android device-credential authentication to enable, disable, or edit the allowlist. Search collects no PIN and no separate child profile; filtering is best-effort local allowlisting and does not replace parental supervision.</p>
+
+<h2>10. Offline Game and Appearance</h2>
+<p>The bundled "Pipe Pathway" puzzle runs entirely offline with no network requests, accounts, or tracking. Adaptive loading colours use each page's locally reported theme colour, and seasonal ambient palettes are computed from the device calendar. Neither feature uploads data.</p>
+
+<h2>11. Daily Reminder and Default Browser Offer</h2>
+<p>The daily reminder is strictly opt-in, scheduled locally around 6 PM and limited to at most one notification per day; turning it off cancels the schedule. Search offers to set itself as the default browser during setup and once after the third launch, and does not nag repeatedly. There are no guilt-based prompts or engagement-scoring systems.</p>
+
+<h2>12. Crash Handling</h2>
 <p>Search contains no crash-reporting SDK and no automatic telemetry upload. GeckoView crash events are handled locally in the application. You may report issues manually through the public issue tracker without including personal data.</p>
 
-<h2>10. Data Deletion</h2>
+<h2>13. Data Deletion</h2>
 <p>Use Settings → Clear Browsing Data to remove local history, cookies, cache, and site permissions, or delete Search's app data in Android system settings. Uninstalling the application removes its local data. GeckoView session data for incognito tabs is isolated and cleared when the last incognito tab closes.</p>
 
-<h2>11. Contact</h2>
-<p>Privacy questions: <a href="https://github.com/sneezerray/search/issues">https://github.com/sneezerray/search/issues</a></p>
+<h2>14. Contact and Legal Acceptance</h2>
+<p>Privacy questions: <a href="https://github.com/sneezerray/search/issues">https://github.com/sneezerray/search/issues</a>. On first launch, Search requires separate, explicit acceptance of the Terms of Service, Privacy Policy, and Software Notice for legal version 3; all bundled legal documents remain readable in Settings → About &amp; legal.</p>
 <p><em>This document is provided for informational purposes and has not been reviewed by an attorney.</em></p>
 </body>
 </html>

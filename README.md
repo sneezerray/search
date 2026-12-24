@@ -13,10 +13,13 @@ Search is a native Android browser built in Kotlin with Jetpack Compose (Materia
 
 ## Highlights
 
-- **Mozilla GeckoView Engine:** Standalone Gecko-based rendering (not Android WebView), JavaScript controls, HTTPS-only mode, strict SSL certificate validation, desktop site mode, page zoom, media playback, and Picture-in-Picture.
-- **Aurora Glass Homepage:** Deep-navy and purple/blue/cyan aurora theme, branded Search emblem, unified search/URL bar (Google default plus DuckDuckGo, Bing, Startpage, Brave), voice search (`RecognizerIntent`), customizable shortcuts, wallpaper customization, and an optional Discover feed.
+- **Mozilla GeckoView Engine:** Standalone Gecko-based rendering (not Android WebView), JavaScript controls, HTTPS-First mode, strict SSL certificate validation, desktop site mode, page zoom, media playback, Picture-in-Picture, and adaptive theme-colour loading progress.
+- **Aurora Glass Homepage:** Deep-navy and purple/blue/cyan aurora theme with seasonal ambient palettes, branded Search emblem, unified search/URL bar (Google default plus DuckDuckGo, Bing, Startpage, Brave), voice search (`RecognizerIntent`), customizable shortcuts, wallpaper customization, optional Discover feed with thumbnails and local-history ranking, optional weather card, and an offline "Pipe Pathway" puzzle.
 - **Floating Bottom Address Bar:** Rounded capsule with gradient loading progress reflecting GeckoView page load progress, expandable omnibox, copy/paste/clear, search & history suggestions, back/forward, reload/stop, home, tab counter, and overflow menu.
 - **Tabs & Tab Groups:** Card-based tab overview, normal and incognito tabs with session isolation, duplicate tab, restore closed tabs, color-coded tab groups, and session persistence.
+- **Home-Screen Widget:** One overview widget with search, favourites, weather, local privacy blocked count, and latest cached Discover headline — all from on-device data.
+- **Kids Mode (Ages 9–12):** Allowlist-only HTTPS browsing with curated sites for parent review (YouTube Kids, PBS Kids, Khan Academy Kids, Scratch) and biometric/device-credential parent authentication.
+- **Optional Reminders & Weather:** Opt-in once-a-day local reminder around 6 PM (max once/day) and approximate-location weather (~11 km, Open-Meteo, 45-minute cache). Permissions are requested only when you enable the feature, never at launch.
 - **Privacy & Content Blocking:** Built-in ad/tracker host blocklists, custom rules, per-site allowlist and stats, per-origin Camera/Mic/Location permissions, granular Clear Browsing Data, AES-256-GCM encrypted local backup/restore, and optional HTTPS WebDAV sync.
 - **In-App Updates:** Checks the public GitHub releases API of this repository for APK updates with mandatory SHA-256 verification.
 - **Custom Notification Sound:** CC0-licensed "Nudge" chime on the download notification channel (attribution in `docs/ASSETS.md`).
@@ -45,7 +48,7 @@ Locally (requires JDK 17, Android SDK platform 36 and build-tools 36.0.0):
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-ABI split debug APKs are produced under `app/build/outputs/apk/debug/` (`app-universal-debug.apk`, `app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`). CI verifies the APK ZIP, signing certificate, manifest, ABI contents, and 16-KiB native-library alignment before uploading the renamed artifacts and SHA-256 checksums as `search-verified-debug-apks`. Install on a connected device with `./gradlew installDebug`.
+ABI split debug APKs are produced under `app/build/outputs/apk/debug/` (`app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`); the universal split is disabled in release/verified artifacts to reduce download size while retaining all three ABIs. CI verifies the APK ZIP, signing certificate, manifest, ABI contents, and 16-KiB native-library alignment before uploading the renamed artifacts and SHA-256 checksums as `search-verified-debug-apks`. Install on a connected device with `./gradlew installDebug`.
 
 See `docs/RECOVERY_NOTES.md` for recovery details and `docs/ASSETS.md` for developer asset imports and CC0 sound attribution.
 
@@ -59,7 +62,7 @@ The currently published beta is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `vers
 - SHA-256 checksums: `checksums.txt` (also embedded in the release notes)
 - Full notes and installation instructions: `docs/BETA_RELEASE_NOTES.md`
 
-Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes. It requires the persistent signing secrets described in `docs/BETA_RELEASE_NOTES.md`. Beta builds are debug variants for testing only and are **not** stable production releases.
+Version `2.0.0-beta.3` (`versionCode 4`, legal version 3) adds the home-screen widget, Kids Mode, weather card, offline puzzle, resumable downloads, contextual permissions, daily reminder opt-in, Kids/legal acceptance, and storage optimization; it is being validated in CI and will be published as the next **pre-release** only after verification passes. Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes and requires the persistent signing secrets described in `docs/BETA_RELEASE_NOTES.md`. Beta builds are debug variants for testing only and are **not** stable production releases.
 
 ## Known Limitations
 
