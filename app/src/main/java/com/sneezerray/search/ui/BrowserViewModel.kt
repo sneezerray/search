@@ -114,8 +114,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val weatherRepo = container.weatherRepository
 
     val settings: StateFlow<BrowserSettings> = settingsRepo.settingsFlow
+        .stateIn(viewModelScope, SharingStarted.Eagerly, BrowserSettings())
     val weather: StateFlow<WeatherSnapshot?> = db.weatherDao().observeWeather()
-        .map { entity ->
+        .map<WeatherSnapshot?> { entity ->
             entity?.let {
                 WeatherSnapshot(
                     temperatureC = it.temperatureC,
@@ -128,7 +129,6 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-        .stateIn(viewModelScope, SharingStarted.Eagerly, BrowserSettings())
 
     val bookmarks: StateFlow<List<BookmarkEntity>> = db.bookmarkDao().observeBookmarks()
         .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())

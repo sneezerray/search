@@ -213,7 +213,7 @@ fun OnboardingScreen(
                             Text(engine.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             if (settings.searchEngine == engine) {
                                 androidx.compose.material3.Icon(
-                                    imageVector = androidx.compose.material.icons.Icons.Rounded.CheckCircle,
+                                    imageVector = androidx.compose.material.icons.Icons.Rounded.Check,
                                     contentDescription = "Selected",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
