@@ -62,7 +62,7 @@ The currently published beta is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `vers
 - SHA-256 checksums: `checksums.txt` (also embedded in the release notes)
 - Full notes and installation instructions: `docs/BETA_RELEASE_NOTES.md`
 
-Version `2.0.0-beta.3` (`versionCode 4`, legal version 3) adds the home-screen widget, Kids Mode, weather card, offline puzzle, resumable downloads, contextual permissions, daily reminder opt-in, Kids/legal acceptance, and storage optimization; it is being validated in CI and will be published as the next **pre-release** only after verification passes. Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes and requires the persistent signing secrets described in `docs/BETA_RELEASE_NOTES.md`. Beta builds are debug variants for testing only and are **not** stable production releases.
+Version `2.0.0-beta.3` (`versionCode 4`, legal version 3) adds the home-screen widget, Kids Mode, weather card, offline puzzle, resumable downloads, contextual permissions, daily reminder opt-in, Kids/legal acceptance, and storage optimization. Its CI build and APK verification passed; publication as the next **pre-release** is pending restoration of the four persistent signing secrets in GitHub Actions (described in `docs/BETA_RELEASE_NOTES.md`). Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes. Beta builds are debug variants for testing only and are **not** stable production releases.
 
 ## Known Limitations
 
