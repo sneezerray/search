@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Search — Privacy Policy</title>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;line-height:1.6;margin:0;padding:20px;background:#0b1220;color:#e6edf7}
+h1,h2{color:#9fc4ff}h1{font-size:1.5rem}h2{font-size:1.1rem;margin-top:1.6rem}
+a{color:#7cc4ff}p,li{max-width:70ch}
+</style>
+</head>
+<body>
+<h1>Search — Privacy Policy</h1>
+<p><strong>Developer:</strong> Sneezer Ray &nbsp;|&nbsp; <strong>Application:</strong> Search (com.sneezerray.search) &nbsp;|&nbsp; <strong>Version:</strong> 2.0.0 Beta 1</p>
+<p>Search is a local-first browser built on Mozilla GeckoView. There is no developer-operated backend, no account, no telemetry, no hidden analytics, and no developer-side collection or sale of browsing data.</p>
+
+<h2>1. No Developer Servers</h2>
+<p>The developer does not operate servers that collect your browsing history, searches, downloads, or credentials. Search checks the public GitHub releases API of this repository solely to detect available application updates, and requests public RSS/Atom feeds only when the Discover feed is enabled. GitHub and feed publishers receive normal HTTP request metadata (including your IP address) as with any network request.</p>
+
+<h2>2. Local Storage Architecture</h2>
+<p>Bookmarks, browsing history, search history, tab session state, site permission decisions, content-blocking rules, downloads metadata, and settings are stored locally on your device using Room and DataStore. GeckoView manages its own local cookie jars, cache, and site storage. Encrypted backup files are created only when you export them with a passphrase, using Android Keystore-backed encryption; the file stays on your device unless you choose to share it.</p>
+
+<h2>3. Web Requests and Third Parties</h2>
+<p>When you visit a website, Search sends standard requests directly from your device to that site and its resources. Websites, DNS resolvers, ISPs, and network operators can observe normal connection metadata such as IP address, requested host, and timing. Content blocking filters requests locally on your device; it does not anonymize your traffic or route it through a developer proxy. Optional WebDAV sync communicates only with the server you explicitly configure and does not pass through developer infrastructure.</p>
+
+<h2>4. Search Engines</h2>
+<p>Queries typed in the address bar are sent to the search engine you selected (Google by default; DuckDuckGo, Bing, Startpage, and Brave are available). That provider receives the query and standard request metadata under its own privacy policy. Voice search uses Android's RecognizerIntent and the speech service configured on your device.</p>
+
+<h2>5. RSS / Discover Feed</h2>
+<p>If enabled, Search fetches public RSS/Atom feed URLs from the publishers' servers directly. Disabling Discover stops those requests. Feed providers see your IP address and standard request headers.</p>
+
+<h2>6. Permissions</h2>
+<p>Search requests only the Android permissions needed for features you use: Internet and network state for browsing; Camera, Microphone, and Location only when a website requests the corresponding capability and you approve it; Notifications for download and update notices; Install Packages only when you explicitly choose to install an APK update. Site permission decisions are stored locally and can be reset in Settings.</p>
+
+<h2>7. Passwords and Local Profile</h2>
+<p>Search does not include a cloud-synced password manager. GeckoView maintains a local browser profile for site data. Avoid saving sensitive credentials on shared or untrusted devices.</p>
+
+<h2>8. Downloads and Notifications</h2>
+<p>Downloads are written to device storage and tracked in a local Room database. A notification chime (CC0 "Nudge" by Google) plays on the download notification channel where supported by Android. Notification permissions are controlled by you in Android system settings.</p>
+
+<h2>9. Crash Handling</h2>
+<p>Search contains no crash-reporting SDK and no automatic telemetry upload. GeckoView crash events are handled locally in the application. You may report issues manually through the public issue tracker without including personal data.</p>
+
+<h2>10. Data Deletion</h2>
+<p>Use Settings → Clear Browsing Data to remove local history, cookies, cache, and site permissions, or delete Search's app data in Android system settings. Uninstalling the application removes its local data. GeckoView session data for incognito tabs is isolated and cleared when the last incognito tab closes.</p>
+
+<h2>11. Contact</h2>
+<p>Privacy questions: <a href="https://github.com/sneezerray/search/issues">https://github.com/sneezerray/search/issues</a></p>
+<p><em>This document is provided for informational purposes and has not been reviewed by an attorney.</em></p>
+</body>
+</html>
