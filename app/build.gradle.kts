@@ -6,16 +6,38 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+val signingStoreFile = providers.environmentVariable("SEARCH_SIGNING_STORE_FILE").orNull
+val signingStorePassword = providers.environmentVariable("SEARCH_SIGNING_STORE_PASSWORD").orNull
+val signingKeyAlias = providers.environmentVariable("SEARCH_SIGNING_KEY_ALIAS").orNull
+val signingKeyPassword = providers.environmentVariable("SEARCH_SIGNING_KEY_PASSWORD").orNull
+val distributionSigningConfigured = listOf(
+    signingStoreFile,
+    signingStorePassword,
+    signingKeyAlias,
+    signingKeyPassword
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.sneezerray.search"
     compileSdk = 36
+
+    if (distributionSigningConfigured) {
+        signingConfigs {
+            create("distribution") {
+                storeFile = file(requireNotNull(signingStoreFile))
+                storePassword = requireNotNull(signingStorePassword)
+                keyAlias = requireNotNull(signingKeyAlias)
+                keyPassword = requireNotNull(signingKeyPassword)
+            }
+        }
+    }
 
     defaultConfig {
         applicationId = "com.sneezerray.search"
         minSdk = 26
         targetSdk = 36
-        versionCode = 2
-        versionName = "2.0.0-beta.1"
+        versionCode = 3
+        versionName = "2.0.0-beta.2"
 
     splits {
         abi {
@@ -36,6 +58,9 @@ android {
         debug {
             isMinifyEnabled = false
             applicationIdSuffix = ""
+            if (distributionSigningConfigured) {
+                signingConfig = signingConfigs.getByName("distribution")
+            }
         }
         release {
             isMinifyEnabled = true
@@ -44,6 +69,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            if (distributionSigningConfigured) {
+                signingConfig = signingConfigs.getByName("distribution")
+            }
         }
     }
 

@@ -1,9 +1,8 @@
 name: Publish Beta Pre-release
 
 on:
-  workflow_dispatch:
   push:
-    tags: ['v2.0.0-beta.*']
+    tags: ['v*.*.*-beta.*']
 
 permissions:
   contents: write
@@ -11,43 +10,63 @@ permissions:
 jobs:
   build:
     uses: ./.github/workflows/build-apk.yml
+    with:
+      distribution_build: true
+    secrets:
+      SEARCH_SIGNING_KEYSTORE_BASE64: ${{ secrets.SEARCH_SIGNING_KEYSTORE_BASE64 }}
+      SEARCH_SIGNING_STORE_PASSWORD: ${{ secrets.SEARCH_SIGNING_STORE_PASSWORD }}
+      SEARCH_SIGNING_KEY_ALIAS: ${{ secrets.SEARCH_SIGNING_KEY_ALIAS }}
+      SEARCH_SIGNING_KEY_PASSWORD: ${{ secrets.SEARCH_SIGNING_KEY_PASSWORD }}
 
   release:
     needs: build
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      TAG: v2.0.0-beta.1
-      TITLE: Search v2.0.0 Beta 1
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download build artifacts
+      - name: Download verified APK artifacts
         uses: actions/download-artifact@v4
         with:
-          name: search-debug-apk
+          name: search-verified-debug-apks
           path: dist
 
-      - name: Verify artifacts and checksums
+      - name: Verify downloaded artifacts
         run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
           ls -lh dist/*.apk
-          test -f dist/app-universal-debug.apk
+          test -f dist/Search-universal-debug.apk
+          test -f dist/Search-arm64-v8a-debug.apk
+          test -f dist/Search-armeabi-v7a-debug.apk
+          test "$(find dist -maxdepth 1 -name 'Search-*-debug.apk' | wc -l)" -eq 4
+          test -f dist/version.txt
           (cd dist && sha256sum -c checksums.txt)
 
-      - name: Prepare release notes with verified checksums
+      - name: Prepare prerelease notes
         run: |
-          cp docs/BETA_RELEASE_NOTES.md release-notes.md
+          TAG="$GITHUB_REF_NAME"
+          TITLE="Search ${TAG#v}"
+          sed "s/^# BETA — PRE-RELEASE. Not a stable production release./# $TITLE — PRE-RELEASE. Not a stable production release./" \
+            docs/BETA_RELEASE_NOTES.md > release-notes.md
+          cat dist/version.txt >> release-notes.md
           printf '\n## SHA-256 checksums\n\n```\n' >> release-notes.md
           cat dist/checksums.txt >> release-notes.md
           printf '```\n' >> release-notes.md
 
-      - name: Create or update beta pre-release
+      - name: Create or update beta prerelease
         run: |
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          TITLE="Search ${TAG#v}"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --prerelease --target main --title "$TITLE" --notes-file release-notes.md
+            gh release edit "$TAG" --prerelease --title "$TITLE" --notes-file release-notes.md
             gh release upload "$TAG" dist/*.apk dist/checksums.txt --clobber
           else
-            gh release create "$TAG" --prerelease --target main --title "$TITLE" --notes-file release-notes.md dist/*.apk dist/checksums.txt
+            gh release create "$TAG" --verify-tag --prerelease --title "$TITLE" \
+              --notes-file release-notes.md dist/*.apk dist/checksums.txt
           fi
           gh release view "$TAG" --json tagName,name,isPrerelease,url,assets

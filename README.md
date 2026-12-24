@@ -37,7 +37,7 @@ Search is a native Android browser built in Kotlin with Jetpack Compose (Materia
 
 ## Building
 
-CI builds the debug APK and runs unit tests on every push to `main` via `.github/workflows/build-apk.yml`.
+CI builds debug and release APKs and runs unit tests on every push to `main` via `.github/workflows/build-apk.yml`.
 
 Locally (requires JDK 17, Android SDK platform 36 and build-tools 36.0.0):
 
@@ -45,13 +45,13 @@ Locally (requires JDK 17, Android SDK platform 36 and build-tools 36.0.0):
 ./gradlew assembleDebug testDebugUnitTest
 ```
 
-ABI split debug APKs are produced under `app/build/outputs/apk/debug/` (`app-universal-debug.apk`, `app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`). CI generates `checksums.txt` for all APKs and uploads them as the `search-debug-apk` artifact. Install on a connected device with `./gradlew installDebug`.
+ABI split debug APKs are produced under `app/build/outputs/apk/debug/` (`app-universal-debug.apk`, `app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`). CI verifies the APK ZIP, signing certificate, manifest, ABI contents, and 16-KiB native-library alignment before uploading the renamed artifacts and SHA-256 checksums as `search-verified-debug-apks`. Install on a connected device with `./gradlew installDebug`.
 
 See `docs/RECOVERY_NOTES.md` for recovery details and `docs/ASSETS.md` for developer asset imports and CC0 sound attribution.
 
 ## Beta Release (BETA — PRE-RELEASE)
 
-The verified beta pre-release is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `versionCode 2`, `versionName 2.0.0-beta.1`):
+The currently published beta is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `versionCode 2`, `versionName 2.0.0-beta.1`). Its APKs were signed with a runner-generated debug key. Android rejects in-place upgrades when the installed APK was signed with a different key; the next prerelease uses a persistent key, but cannot reuse the lost old private key. Back up exportable browser data before migrating because uninstalling the old build deletes its local data.
 
 - Release page: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.1
 - Universal debug APK: https://github.com/sneezerray/search/releases/download/v2.0.0-beta.1/app-universal-debug.apk
@@ -59,14 +59,14 @@ The verified beta pre-release is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `ver
 - SHA-256 checksums: `checksums.txt` (also embedded in the release notes)
 - Full notes and installation instructions: `docs/BETA_RELEASE_NOTES.md`
 
-Publishing is automated by `.github/workflows/release-beta.yml` after the build and unit tests pass. Beta builds are debug-signed for testing only and are **not** stable production releases.
+Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes. It requires the persistent signing secrets described in `docs/BETA_RELEASE_NOTES.md`. Beta builds are debug variants for testing only and are **not** stable production releases.
 
 ## Known Limitations
 
 - Chrome Web Store extensions and `chrome.*` APIs are not supported; local UserScript definitions are parsed and matched but not injected into GeckoView pages in this beta.
 - Reader mode uses an on-device HTML text extraction fallback instead of native GeckoView reader mode.
 - GeckoView `145.0.20251124145406` is pinned to stay compatible with compile/target SDK 36, AGP 8.13.2, and Kotlin 2.2.20.
-- No developer-operated backend, telemetry, or release signing keys are included in this repository; external websites, search engines, DNS operators, and network providers still see normal connection metadata.
+- No developer-operated backend, telemetry, or release signing keys are included in this repository; the prerelease signing key is supplied through GitHub Actions secrets. External websites, search engines, DNS operators, and network providers still see normal connection metadata.
 
 ## Legal
 
