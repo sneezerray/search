@@ -20,6 +20,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
@@ -213,7 +214,7 @@ fun OnboardingScreen(
                             Text(engine.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                             if (settings.searchEngine == engine) {
                                 androidx.compose.material3.Icon(
-                                    imageVector = androidx.compose.material.icons.Icons.Rounded.Check,
+                                    imageVector = Icons.Rounded.Check,
                                     contentDescription = "Selected",
                                     tint = MaterialTheme.colorScheme.primary
                                 )
