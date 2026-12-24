@@ -28,18 +28,24 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Alarm
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Block
 import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CleaningServices
 import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Description
 import androidx.compose.material.icons.rounded.Extension
+import androidx.compose.material.icons.rounded.FamilyRestroom
+import androidx.compose.material.icons.rounded.Feedback
 import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PhotoLibrary
 import androidx.compose.material.icons.rounded.Policy
@@ -48,6 +54,8 @@ import androidx.compose.material.icons.rounded.Security
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.Thermostat
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
@@ -96,7 +104,7 @@ import java.util.Date
 import java.util.Locale
 
 private enum class SettingsDestination {
-    ROOT, APPEARANCE, SEARCH_ENGINE, PRIVACY, SITE_SETTINGS, UPDATES, ABOUT, PRIVACY_POLICY, TERMS
+    ROOT, APPEARANCE, SEARCH_ENGINE, PRIVACY, SITE_SETTINGS, KIDS, REMINDERS, UPDATES, ABOUT, PRIVACY_POLICY, TERMS
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -470,6 +478,17 @@ fun ExtensionsSheet(
 fun SettingsSheet(
     settings: BrowserSettings,
     sitePermissions: List<SitePermissionEntity>,
+    kidsAllowlist: Set<String>,
+    onKidsModeToggle: (Boolean) -> Unit,
+    onOpenKidsAllowlist: () -> Unit,
+    onDailyReminderToggle: (Boolean) -> Unit,
+    onWeatherToggle: (Boolean) -> Unit,
+    onWeatherUnitChange: (Boolean) -> Unit,
+    onLocalPersonalizationToggle: (Boolean) -> Unit,
+    onAdaptiveProgressToggle: (Boolean) -> Unit,
+    onOpenLegalDocument: (LegalDocument) -> Unit,
+    onOpenFeedback: () -> Unit,
+    onOfferDefaultBrowser: () -> Unit,
     onDismiss: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
     onSearchEngineChange: (SearchEngine) -> Unit,
@@ -513,6 +532,12 @@ fun SettingsSheet(
                     },
                     SettingsCategory("Site settings", "Permissions and stored decisions", Icons.Rounded.Lock, SearchBrandColors.ExtensionPurple) {
                         destination = SettingsDestination.SITE_SETTINGS
+                    },
+                    SettingsCategory("Kids Mode", "Ages 9–12 · parent-approved sites", Icons.Rounded.FamilyRestroom, SearchBrandColors.GoogleGreen) {
+                        destination = SettingsDestination.KIDS
+                    },
+                    SettingsCategory("Reminders & weather", "Optional daily nudge and local weather", Icons.Rounded.Notifications, SearchBrandColors.GoogleYellow) {
+                        destination = SettingsDestination.REMINDERS
                     },
                     SettingsCategory("Sync & backup", "Encrypted local and WebDAV backup", Icons.Rounded.CloudSync, SearchBrandColors.GoogleBlue) {
                         onOpenSync()
@@ -600,6 +625,20 @@ fun SettingsSheet(
                     subtitle = "Suggest pages and searches from your history",
                     checked = settings.showSearchSuggestions,
                     onCheckedChange = onSuggestionsToggle
+                )
+                SettingSwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = "Local personalization",
+                    subtitle = "Rank Discover headlines using your on-device history only",
+                    checked = settings.localPersonalizationEnabled,
+                    onCheckedChange = onLocalPersonalizationToggle
+                )
+                SettingSwitchRow(
+                    icon = Icons.Rounded.ColorLens,
+                    title = "Adaptive loading colour",
+                    subtitle = "Tint the loading bar from each site's theme colour",
+                    checked = settings.adaptiveProgressColorEnabled,
+                    onCheckedChange = onAdaptiveProgressToggle
                 )
                 Surface(
                     shape = BrandShape.Tile,
@@ -717,6 +756,67 @@ fun SettingsSheet(
                 InfoNote("Permissions are requested by GeckoView only when a page asks. You can reset them at any time.")
             }
 
+            SettingsDestination.KIDS -> SettingsSubPage(
+                title = "Kids Mode",
+                subtitle = "Allowlist-only browsing for ages 9–12",
+                icon = Icons.Rounded.FamilyRestroom,
+                onBack = { destination = SettingsDestination.ROOT }
+            ) {
+                SettingSwitchRow(
+                    icon = Icons.Rounded.FamilyRestroom,
+                    title = "Kids Mode",
+                    subtitle = if (settings.kidsModeEnabled) "On · only approved HTTPS sites" else "Off",
+                    checked = settings.kidsModeEnabled,
+                    onCheckedChange = onKidsModeToggle
+                )
+                SettingsLinkRow(
+                    icon = Icons.Rounded.Lock,
+                    title = "Manage approved sites",
+                    subtitle = "${kidsAllowlist.size} parent-approved domains · biometric / device lock required",
+                    onClick = onOpenKidsAllowlist
+                )
+                InfoNote(
+                    "Parent authentication (biometrics or Android device credential) is required to change Kids Mode. " +
+                        "Private tabs, downloads, unrestricted Discover and external app links are disabled. " +
+                        "Filtering is best-effort and does not replace parental supervision."
+                )
+            }
+
+            SettingsDestination.REMINDERS -> SettingsSubPage(
+                title = "Reminders & weather",
+                subtitle = "Optional, local and controllable",
+                icon = Icons.Rounded.Notifications,
+                onBack = { destination = SettingsDestination.ROOT }
+            ) {
+                SectionHeader(title = "Daily reminder", icon = Icons.Rounded.Notifications)
+                SettingSwitchRow(
+                    icon = Icons.Rounded.Alarm,
+                    title = "Once-a-day reminder",
+                    subtitle = "Opt-in around 6 PM, at most once per day",
+                    checked = settings.dailyReminderEnabled,
+                    onCheckedChange = onDailyReminderToggle
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                SectionHeader(title = "Weather", icon = Icons.Rounded.WbSunny)
+                SettingSwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = "Weather card & widget",
+                    subtitle = "Uses approximate location (~11 km) from Open-Meteo after you enable it",
+                    checked = settings.weatherEnabled,
+                    onCheckedChange = onWeatherToggle
+                )
+                if (settings.weatherEnabled) {
+                    SettingSwitchRow(
+                        icon = Icons.Rounded.Thermostat,
+                        title = "Show Celsius",
+                        subtitle = if (settings.weatherUseCelsius) "°C" else "°F",
+                        checked = settings.weatherUseCelsius,
+                        onCheckedChange = onWeatherUnitChange
+                    )
+                }
+                InfoNote("Notifications and location permissions are requested only when you turn these features on, never at launch. You can disable sound per channel in Android system settings.")
+            }
+
             SettingsDestination.UPDATES -> SettingsSubPage(
                 title = "Software update",
                 subtitle = "GitHub releases",
@@ -783,19 +883,40 @@ fun SettingsSheet(
                     title = "Terms of Service",
                     subtitle = "Guidelines for using this browser"
                 ) { destination = SettingsDestination.TERMS }
-                InfoNote("Built with Mozilla GeckoView. No analytics, no account, no hidden telemetry.")
+                LegalDocuments.ALL.drop(3).forEach { document ->
+                    SettingsLinkRow(
+                        icon = Icons.Rounded.Description,
+                        title = document.title,
+                        subtitle = "Read the full bundled document"
+                    ) { onOpenLegalDocument(document) }
+                }
+                SettingsLinkRow(
+                    icon = Icons.Rounded.Feedback,
+                    title = "Send feedback",
+                    subtitle = "Open the public issue tracker"
+                ) { onOpenFeedback() }
+                SettingsLinkRow(
+                    icon = Icons.Rounded.Language,
+                    title = "Set as default browser",
+                    subtitle = "Open Android's default browser settings"
+                ) { onOfferDefaultBrowser() }
+                InfoNote(
+                    "Legal version ${com.sneezerray.search.data.preferences.LEGAL_DOCUMENT_VERSION} accepted" +
+                        (if (settings.legalAcceptedAt > 0L) " · ${java.text.DateFormat.getDateTimeInstance().format(java.util.Date(settings.legalAcceptedAt))}" else "") +
+                        ". Built with Mozilla GeckoView. No analytics, no account, no hidden telemetry."
+                )
             }
 
             SettingsDestination.PRIVACY_POLICY -> LegalSubPage(
                 title = "Privacy Policy",
                 onBack = { destination = SettingsDestination.ABOUT },
-                sections = legalPrivacySections
+                sections = bundledLegalSections("privacy_policy.html")
             )
 
             SettingsDestination.TERMS -> LegalSubPage(
                 title = "Terms of Service",
                 onBack = { destination = SettingsDestination.ABOUT },
-                sections = legalTermsSections
+                sections = bundledLegalSections("terms_of_service.html")
             )
         }
     }
@@ -929,23 +1050,15 @@ private fun InfoNote(text: String) {
 
 private data class LegalSection(val title: String, val body: String)
 
-private val legalPrivacySections = listOf(
-    LegalSection("Local-first", "Search stores bookmarks, history, shortcuts, download records and tabs in an on-device Room database. Preferences live in DataStore. No analytics SDKs, crash telemetry or advertising identifiers are included."),
-    LegalSection("Incognito", "Private tabs do not record history, searches or saved sessions. DOM storage and disk caching are disabled, and closing the last private tab clears session cookies."),
-    LegalSection("Credentials", "Optional WebDAV URLs, usernames, app passwords and sync passphrases are stored in Android Keystore-backed EncryptedSharedPreferences."),
-    LegalSection("Network", "Pages go directly to the sites you visit or the search engine you choose. Discover (optional) fetches public RSS headlines over HTTPS. WebDAV sync only runs when you configure it and encrypts snapshots before upload."),
-    LegalSection("Security", "Invalid HTTPS certificates are blocked. Camera, microphone and location permissions are requested only when a page prompts, and you can reset saved decisions in Site settings."),
-    LegalSection("Developer", "Developed by Sneezer Ray. © 2026 Sneezer Ray. All rights reserved.")
-)
-
-private val legalTermsSections = listOf(
-    LegalSection("Use of the browser", "This application is provided as-is for general web browsing. You are responsible for the websites you visit and the content you download."),
-    LegalSection("Extensions and scripts", "UserScript definitions describe page scripts and may change how sites behave. GeckoView does not support Chrome Web Store extensions or chrome.* APIs."),
-    LegalSection("Downloads and external apps", "Files are downloaded through Android's DownloadManager. Links that open other apps require your confirmation first."),
-    LegalSection("Privacy and sync", "Your browsing data stays on your device unless you explicitly export an encrypted backup or configure your own WebDAV server. You control your passphrase."),
-    LegalSection("Availability", "Features depend on Mozilla GeckoView capabilities and device permissions. Some sites may not render or behave as they do in desktop browsers."),
-    LegalSection("Developer", "Developed by Sneezer Ray. © 2026 Sneezer Ray. All rights reserved.")
-)
+@Composable
+private fun bundledLegalSections(assetName: String): List<LegalSection> {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    return remember(assetName) {
+        LegalDocuments.readSections(context, assetName).map { (title, body) ->
+            LegalSection(title, body)
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

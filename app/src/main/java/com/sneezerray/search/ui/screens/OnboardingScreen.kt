@@ -39,6 +39,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.sneezerray.search.data.model.SearchEngine
+import com.sneezerray.search.data.preferences.BrowserSettings
 import com.sneezerray.search.ui.theme.SearchBrandColors
 
 private data class OnboardingPage(
@@ -65,16 +67,30 @@ private val onboardingPages = listOf(
         features = listOf("Ad & tracker blocking", "Invalid certificates blocked", "Reset saved decisions")
     ),
     OnboardingPage(
-        title = "Your browser, everywhere",
-        description = "Bookmarks, history and tabs stay on your device. Encrypted backup and WebDAV sync are optional.",
+        title = "Local-first by design",
+        description = "Bookmarks, history and tabs stay on your device. Encrypted export and WebDAV backup are entirely optional.",
         icon = Icons.Rounded.CloudSync,
         accent = SearchBrandColors.WarmBrush,
-        features = listOf("Encrypted exports", "Optional WebDAV sync", "Developed by Sneezer Ray")
+        features = listOf("No account or telemetry", "Optional encrypted exports", "Developed by Sneezer Ray")
     )
 )
 
 @Composable
-fun OnboardingScreen(onFinish: () -> Unit) {
+fun OnboardingScreen(
+    settings: BrowserSettings,
+    onAcceptLegal: (Boolean, Boolean, Boolean) -> Unit,
+    onEngineSelected: (SearchEngine) -> Unit,
+    onOfferDefaultBrowser: () -> Unit,
+    onFinish: () -> Unit
+) {
+    val legalAccepted = settings.termsAccepted && settings.privacyAccepted &&
+        settings.legalAcceptedVersion == com.sneezerray.search.data.preferences.LEGAL_DOCUMENT_VERSION
+    if (!legalAccepted) {
+        BackHandler(enabled = false) {}
+        LegalAcceptanceScreen(acceptedVersion = settings.legalAcceptedVersion, onAccept = onAcceptLegal)
+        return
+    }
+
     var pageIndex by remember { mutableIntStateOf(0) }
     val page = onboardingPages[pageIndex]
     val isLast = pageIndex == onboardingPages.lastIndex
@@ -169,6 +185,44 @@ fun OnboardingScreen(onFinish: () -> Unit) {
                             }
                         }
                     }
+                }
+            }
+
+            if (isLast) {
+                Text(
+                    text = "Choose your search engine",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold
+                )
+                SearchEngine.entries.forEach { engine ->
+                    Surface(
+                        shape = BrandShape.Tile,
+                        color = if (settings.searchEngine == engine) {
+                            MaterialTheme.colorScheme.primaryContainer
+                        } else {
+                            MaterialTheme.colorScheme.surface.copy(alpha = 0.92f)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .bouncyClickable { onEngineSelected(engine) }
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(engine.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                            if (settings.searchEngine == engine) {
+                                androidx.compose.material3.Icon(
+                                    imageVector = androidx.compose.material.icons.Icons.Rounded.CheckCircle,
+                                    contentDescription = "Selected",
+                                    tint = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+                TextButton(onClick = onOfferDefaultBrowser) {
+                    Text("Set Search as default browser (optional)")
                 }
             }
 

@@ -95,7 +95,8 @@ fun FloatingBottomAddressBar(
     onOpenMenu: () -> Unit,
     onOpenShield: () -> Unit,
     onVoiceSearch: () -> Unit,
-    onCopiedMessage: (String) -> Unit
+    onCopiedMessage: (String) -> Unit,
+    progressBrush: Brush? = null
 ) {
     val clipboardManager = LocalClipboardManager.current
     val focusRequester = remember { FocusRequester() }
@@ -216,7 +217,10 @@ fun FloatingBottomAddressBar(
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (tab.isLoading && tab.progress in 1..99) {
-                    GradientProgressIndicator(progress = tab.progress)
+                    GradientProgressIndicator(
+                        progress = tab.progress,
+                        brush = progressBrush ?: SearchBrandColors.SignatureBrush
+                    )
                 }
 
                 AnimatedVisibility(

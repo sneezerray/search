@@ -28,10 +28,12 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Extension
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Newspaper
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -75,6 +78,7 @@ import com.sneezerray.search.data.model.HomepageWallpaper
 import com.sneezerray.search.data.preferences.BrowserSettings
 import com.sneezerray.search.engine.UrlUtils
 import com.sneezerray.search.ui.theme.SearchBrandColors
+import com.sneezerray.search.ui.theme.SeasonalPalette
 import com.sneezerray.search.ui.theme.isDarkTheme
 import java.io.File
 
@@ -89,8 +93,11 @@ fun HomepageScreen(
     downloadCount: Int,
     discoverArticles: List<DiscoverArticle>,
     discoverLoading: Boolean,
+    weather: com.sneezerray.search.data.model.WeatherSnapshot?,
     voiceSearchAvailable: Boolean,
     tabCount: Int,
+    onEnableWeather: () -> Unit,
+    onOpenGame: () -> Unit,
     onSearchTap: () -> Unit,
     onVoiceSearchTap: () -> Unit,
     onOpenUrl: (String) -> Unit,
@@ -169,6 +176,37 @@ fun HomepageScreen(
             }
 
             if (!isIncognito) {
+                item {
+                    EnterAnimation(delay = 130) {
+                        WeatherCard(
+                            settings = settings,
+                            weather = weather,
+                            onEnableWeather = onEnableWeather
+                        )
+                    }
+                }
+
+                item {
+                    EnterAnimation(delay = 140) {
+                        PremiumCard(onClick = onOpenGame, accent = SearchBrandColors.WarmBrush) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                androidx.compose.material3.Icon(
+                                    imageVector = Icons.Rounded.Extension,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(28.dp)
+                                )
+                                Spacer(modifier = Modifier.size(12.dp))
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text("Pipe Pathway · Offline Game", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                                    Text("Rotate pipes to connect the flow. No network required.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
+                            }
+                        }
+                    }
+                }
+
                 item {
                     EnterAnimation(delay = 150) {
                         FavouritesSection(
@@ -799,41 +837,55 @@ private fun RecentSiteRow(item: HistoryEntity, onClick: () -> Unit) {
 @Composable
 private fun DiscoverCard(article: DiscoverArticle, onClick: () -> Unit) {
     PremiumCard(onClick = onClick, accent = SearchBrandColors.CoolBrush) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(
-                modifier = Modifier
-                    .height(4.dp)
-                    .width(24.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(SearchBrandColors.SignatureBrush)
-            )
-            Text(
-                text = listOf(article.source, article.publishedAt)
-                    .filter { it.isNotBlank() }
-                    .joinToString(" • "),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.primary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Spacer(modifier = Modifier.height(8.dp))
-        Text(
-            text = article.title,
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis
-        )
-        if (article.summary.isNotBlank()) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = article.summary,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(
+                        modifier = Modifier
+                            .height(4.dp)
+                            .width(24.dp)
+                            .clip(RoundedCornerShape(50))
+                            .background(SearchBrandColors.SignatureBrush)
+                    )
+                    Text(
+                        text = listOf(article.source, article.publishedAt)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" • "),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (article.summary.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = article.summary,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+            if (!article.imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = article.imageUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .size(width = 92.dp, height = 92.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                )
+            }
         }
     }
 }
@@ -863,13 +915,14 @@ private fun HomeBackdrop(isIncognito: Boolean, settings: BrowserSettings) {
     }
 
     AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), incognito = isIncognito, alpha = 0.75f)
+    val seasonal = SeasonalPalette.ambientColors(SeasonalPalette.current(), isDark)
     Box(modifier = Modifier.fillMaxSize()) {
         AmbientGlow(
             modifier = Modifier
                 .size(280.dp)
                 .align(Alignment.TopStart),
-            color = SearchBrandColors.GoogleBlue,
-            alpha = if (isDark) 0.14f else 0.17f
+            color = seasonal.first(),
+            alpha = 1f
         )
         AmbientGlow(
             modifier = Modifier
@@ -882,9 +935,57 @@ private fun HomeBackdrop(isIncognito: Boolean, settings: BrowserSettings) {
             modifier = Modifier
                 .size(300.dp)
                 .align(Alignment.BottomCenter),
-            color = SearchBrandColors.GoogleGreen,
-            alpha = if (isDark) 0.10f else 0.12f
+            color = seasonal.last(),
+            alpha = 1f
         )
+    }
+}
+
+@Composable
+private fun WeatherCard(
+    settings: BrowserSettings,
+    weather: com.sneezerray.search.data.model.WeatherSnapshot?,
+    onEnableWeather: () -> Unit
+) {
+    PremiumCard(onClick = if (settings.weatherEnabled) null else onEnableWeather, accent = SearchBrandColors.CoolBrush) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            androidx.compose.material3.Icon(
+                imageVector = Icons.Rounded.WbSunny,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(28.dp)
+            )
+            Spacer(modifier = Modifier.size(12.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                if (!settings.weatherEnabled) {
+                    Text("Weather card", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Enable to use approximate location (about 11 km) for local weather.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else if (weather == null) {
+                    Text("Weather", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "Waiting for approximate location permission or a weather refresh.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                } else {
+                    val degrees = if (settings.weatherUseCelsius) {
+                        "${weather.temperatureC.toInt()}°C"
+                    } else {
+                        "${(weather.temperatureC * 9 / 5 + 32).toInt()}°F"
+                    }
+                    Text("$degrees · ${weather.conditionLabel}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                    Text(
+                        "${weather.placeLabel} · Feels like ${weather.apparentTemperatureC.toInt()}°C · Humidity ${weather.humidityPercent}%",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
     }
 }
 

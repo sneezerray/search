@@ -44,6 +44,13 @@ import com.sneezerray.search.engine.ReaderModeScript
 import com.sneezerray.search.engine.TabPoolManager
 import com.sneezerray.search.engine.UrlUtils
 import com.sneezerray.search.engine.GeckoTabCallbacks
+import com.sneezerray.search.engine.KidsModePolicy
+import com.sneezerray.search.data.model.WeatherSnapshot
+import com.sneezerray.search.data.preferences.LEGAL_DOCUMENT_VERSION
+import com.sneezerray.search.notifications.DailyReminderScheduler
+import com.sneezerray.search.notifications.NotificationHelper
+import com.sneezerray.search.widgets.SearchOverviewWidgetProvider
+import kotlinx.coroutines.flow.map
 import org.mozilla.geckoview.GeckoView
 import com.sneezerray.search.updates.GitHubReleaseRepository
 import com.sneezerray.search.updates.ReleaseInfo
@@ -104,8 +111,23 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val syncRepo = container.syncRepository
     private val updateRepository = container.updateRepository
     private val updateManager = container.updateManager
+    private val weatherRepo = container.weatherRepository
 
     val settings: StateFlow<BrowserSettings> = settingsRepo.settingsFlow
+    val weather: StateFlow<WeatherSnapshot?> = db.weatherDao().observeWeather()
+        .map { entity ->
+            entity?.let {
+                WeatherSnapshot(
+                    temperatureC = it.temperatureC,
+                    apparentTemperatureC = it.apparentTemperatureC,
+                    humidityPercent = it.humidityPercent,
+                    weatherCode = it.weatherCode,
+                    placeLabel = it.placeLabel,
+                    updatedAt = it.updatedAt
+                )
+            }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
         .stateIn(viewModelScope, SharingStarted.Eagerly, BrowserSettings())
 
     val bookmarks: StateFlow<List<BookmarkEntity>> = db.bookmarkDao().observeBookmarks()
@@ -209,6 +231,9 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     val updateEvents = _updateEvents.asSharedFlow()
 
     private var updateJob: Job? = null
+    private val _defaultBrowserOfferEvent = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    val defaultBrowserOfferEvent = _defaultBrowserOfferEvent.asSharedFlow()
+    private val appContext = application.applicationContext
 
     private fun effectiveDark(settings: BrowserSettings, isIncognito: Boolean = false): Boolean {
         val uiMode = getApplication<Application>().resources.configuration.uiMode
@@ -233,6 +258,13 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             seedDefaultsIfNeeded()
             restoreSavedSession()
             refreshDiscoverFeed()
+            if (settings.value.weatherEnabled) {
+                weatherRepo.refreshWeather()
+            }
+            val launch = settingsRepo.incrementLaunchCount()
+            if (launch == 3 && !settings.value.defaultBrowserOffered) {
+                _defaultBrowserOfferEvent.tryEmit(Unit)
+            }
         }
 
         viewModelScope.launch {
@@ -263,6 +295,33 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             db.extensionDao().observeExtensions().collect { scripts ->
                 extensionEngine.updateScripts(scripts)
+            }
+        }
+
+        viewModelScope.launch {
+            settingsRepo.settingsFlow.collect { s ->
+                val allowlist = s.kidsAllowlist
+                tabPool.kidsModeGuard = if (s.kidsModeEnabled) { url ->
+                    KidsModePolicy.isAllowed(url, allowlist)
+                } else null
+                if (s.kidsModeEnabled) {
+                    // Close incognito tabs and bring any disallowed tab back to the Kids homepage.
+                    val incognitoIds = _tabs.value.filter { it.isIncognito }.map { it.id }
+                    incognitoIds.forEach { closeTab(it) }
+                    _tabs.value.filter { !it.isHomePage && !KidsModePolicy.isAllowed(it.url, allowlist) }
+                        .forEach { tab ->
+                            tabPool.stopLoading(tab.id)
+                            updateTab(tab.id) {
+                                it.copy(isHomePage = true, url = "", isLoading = false, progress = 0, title = "Kids Mode")
+                            }
+                        }
+                }
+                if (s.dailyReminderEnabled) {
+                    DailyReminderScheduler.schedule(appContext, s.dailyReminderHour)
+                } else {
+                    DailyReminderScheduler.cancel(appContext)
+                }
+                SearchOverviewWidgetProvider.refresh(appContext)
             }
         }
     }
@@ -351,6 +410,18 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             searchEngine = currentSettings.searchEngine,
             httpsFirst = currentSettings.httpsFirstEnabled
         )
+        if (currentSettings.kidsModeEnabled) {
+            val candidate = if (KidsModePolicy.normalizedHost(trimmed) != null && !trimmed.contains(' ')) {
+                "https://${KidsModePolicy.normalizedHost(trimmed)}/"
+            } else resolvedUrl
+            if (!KidsModePolicy.isAllowed(candidate, currentSettings.kidsAllowlist)) {
+                _snackbarMessages.tryEmit(KidsModePolicy.blockedReason(candidate))
+                return
+            }
+            loadUrlInTab(targetTabId ?: activeTab.value?.id ?: createNewTab(false, true), candidate)
+            _isAddressBarExpanded.value = false
+            return
+        }
         val tabId = targetTabId ?: activeTab.value?.id ?: createNewTab(false, true)
         val tab = _tabs.value.find { it.id == tabId } ?: return
 
@@ -365,6 +436,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun loadUrlInTab(tabId: String, url: String) {
         if (url.isBlank()) return
+        val s = settings.value
+        if (s.kidsModeEnabled && !KidsModePolicy.isAllowed(url, s.kidsAllowlist)) {
+            _snackbarMessages.tryEmit(KidsModePolicy.blockedReason(url))
+            return
+        }
         updateTab(tabId) {
             it.copy(
                 url = url,
@@ -394,6 +470,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun openUrlFromExternalIntent(urlOrText: String) {
         val currentSettings = settings.value
+        if (currentSettings.kidsModeEnabled) {
+            _snackbarMessages.tryEmit("External links are disabled in Kids Mode.")
+            return
+        }
         val (resolved, _) = UrlUtils.resolveInputToUrl(
             rawInput = urlOrText,
             searchEngine = currentSettings.searchEngine,
@@ -487,13 +567,15 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         groupId: String? = null,
         initialUrl: String = ""
     ): String {
+        val privateAllowed = !settings.value.kidsModeEnabled
+        val effectiveIncognito = isIncognito && privateAllowed
         val id = "tab_${UUID.randomUUID().toString().take(8)}"
         val newTab = TabUiState(
             id = id,
             groupId = if (isIncognito) null else groupId,
             url = initialUrl,
-            title = if (isIncognito) "Incognito Tab" else "New Tab",
-            isIncognito = isIncognito,
+            title = if (effectiveIncognito) "Incognito Tab" else if (settings.value.kidsModeEnabled) "Kids Mode" else "New Tab",
+            isIncognito = effectiveIncognito,
             isHomePage = initialUrl.isBlank()
         )
         _tabs.update { it + newTab }
@@ -862,8 +944,99 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     fun setShowSearchSuggestions(enabled: Boolean) = viewModelScope.launch {
         settingsRepo.setShowSearchSuggestions(enabled)
     }
+    fun acceptLegalDocuments(terms: Boolean, privacy: Boolean, notice: Boolean) {
+        if (!terms || !privacy || !notice) return
+        viewModelScope.launch { settingsRepo.setLegalAcceptance(terms = true, privacy = true) }
+    }
+
     fun completeOnboarding() = viewModelScope.launch {
-        settingsRepo.setOnboardingCompleted(true)
+        val s = settings.value
+        if (s.termsAccepted && s.privacyAccepted && s.legalAcceptedVersion == LEGAL_DOCUMENT_VERSION) {
+            settingsRepo.setOnboardingCompleted(true)
+        }
+    }
+
+    fun setKidsModeEnabled(enabled: Boolean) = viewModelScope.launch {
+        settingsRepo.setKidsModeEnabled(enabled)
+        if (enabled) _snackbarMessages.tryEmit("Kids Mode is on")
+    }
+
+    fun setKidsAllowlist(domains: Set<String>) = viewModelScope.launch {
+        settingsRepo.setKidsAllowlist(domains)
+        SearchOverviewWidgetProvider.refresh(appContext)
+    }
+
+    fun setDailyReminderEnabled(enabled: Boolean) = viewModelScope.launch {
+        settingsRepo.setDailyReminderEnabled(enabled)
+        if (enabled) {
+            DailyReminderScheduler.schedule(appContext, settings.value.dailyReminderHour)
+        } else {
+            DailyReminderScheduler.cancel(appContext)
+        }
+    }
+
+    fun requestDailyReminderPermission(onDecision: (Boolean) -> Unit) {
+        if (NotificationHelper.hasNotificationPermission(appContext)) {
+            onDecision(true)
+        } else {
+            androidPermissionRequester?.invoke(
+                arrayOf(android.Manifest.permission.POST_NOTIFICATIONS)
+            ) { granted -> onDecision(granted) } ?: onDecision(false)
+        }
+    }
+
+    fun setLocalPersonalizationEnabled(enabled: Boolean) = viewModelScope.launch {
+        settingsRepo.setLocalPersonalizationEnabled(enabled)
+        if (enabled) refreshDiscoverFeed()
+    }
+
+    fun setAdaptiveProgressColorEnabled(enabled: Boolean) = viewModelScope.launch {
+        settingsRepo.setAdaptiveProgressColorEnabled(enabled)
+    }
+
+    fun enableWeatherWithPermission() {
+        val requester = androidPermissionRequester
+        if (weatherRepo.hasCoarseLocationPermission) {
+            viewModelScope.launch {
+                settingsRepo.setWeatherEnabled(true)
+                weatherRepo.refreshWeather(force = true)
+                    .onFailure { _snackbarMessages.tryEmit("Weather unavailable: ${it.message ?: "try again later"}") }
+                SearchOverviewWidgetProvider.refresh(appContext)
+            }
+        } else if (requester != null) {
+            requester(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION)) { granted ->
+                if (granted) {
+                    enableWeatherWithPermission()
+                } else {
+                    _snackbarMessages.tryEmit("Approximate location is needed for the weather card")
+                }
+            }
+        } else {
+            _snackbarMessages.tryEmit("Weather permissions are not available")
+        }
+    }
+
+    fun setWeatherEnabled(enabled: Boolean) = viewModelScope.launch {
+        settingsRepo.setWeatherEnabled(enabled)
+        if (enabled && weatherRepo.hasCoarseLocationPermission) {
+            weatherRepo.refreshWeather(force = true)
+        }
+        SearchOverviewWidgetProvider.refresh(appContext)
+    }
+
+    fun setWeatherUseCelsius(useCelsius: Boolean) = viewModelScope.launch {
+        settingsRepo.setWeatherUseCelsius(useCelsius)
+        SearchOverviewWidgetProvider.refresh(appContext)
+    }
+
+    fun refreshWeather() = viewModelScope.launch {
+        weatherRepo.refreshWeather(force = true)
+            .onSuccess { SearchOverviewWidgetProvider.refresh(appContext) }
+            .onFailure { _snackbarMessages.tryEmit("Could not refresh weather") }
+    }
+
+    fun markDefaultBrowserOffered() = viewModelScope.launch {
+        settingsRepo.markDefaultBrowserOffered()
     }
 
     fun importCustomWallpaper(uri: Uri) {
@@ -882,17 +1055,27 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun refreshDiscoverFeed() {
-        if (!settings.value.showDiscoverFeed) return
+        val s = settings.value
+        if (!s.showDiscoverFeed || s.kidsModeEnabled) return
         viewModelScope.launch {
             _discoverLoading.value = true
-            discoverRepo.fetchFeed()
+            val recentTitles = withContext(Dispatchers.IO) {
+                db.historyDao().getAllHistoryOnce().take(25).map { it.title.ifBlank { it.url } }
+            }
+            discoverRepo.fetchFeed(recentTitles, s.localPersonalizationEnabled)
                 .onSuccess { _discoverArticles.value = it }
+                .onFailure { _discoverArticles.value = discoverRepo.cachedArticles() }
             _discoverLoading.value = false
+            SearchOverviewWidgetProvider.refresh(appContext)
         }
     }
 
     fun confirmDownload(prompt: PendingDownloadPrompt) {
         _pendingDownload.value = null
+        if (settings.value.kidsModeEnabled) {
+            _snackbarMessages.tryEmit("Downloads are disabled in Kids Mode")
+            return
+        }
         val incognito = activeTab.value?.isIncognito == true
         viewModelScope.launch {
             downloadCoordinator.enqueueDownload(prompt, incognito)
@@ -900,6 +1083,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                 .onFailure { _snackbarMessages.tryEmit("Download failed: ${it.message}") }
         }
     }
+
+    fun pauseDownload(id: String) = viewModelScope.launch { downloadCoordinator.pauseDownload(id) }
+    fun resumeDownload(id: String) = viewModelScope.launch { downloadCoordinator.resumeDownload(id) }
+    fun cancelDownload(id: String) = viewModelScope.launch { downloadCoordinator.cancelDownload(id) }
+    fun retryDownload(id: String) = viewModelScope.launch { downloadCoordinator.retryDownload(id) }
 
     fun dismissDownloadPrompt() {
         _pendingDownload.value = null
@@ -927,6 +1115,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun confirmExternalIntent(prompt: PendingExternalIntent) {
         _pendingExternalIntent.value = null
+        if (settings.value.kidsModeEnabled) {
+            _snackbarMessages.tryEmit("External apps are disabled in Kids Mode")
+            return
+        }
         val ctx = getApplication<Application>()
         runCatching {
             val intent = if (prompt.url.startsWith("intent://")) {
@@ -1286,6 +1478,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         resources: List<String>,
         onResult: (Boolean) -> Unit
     ) {
+        if (settings.value.kidsModeEnabled) {
+            onResult(false)
+            return
+        }
         viewModelScope.launch {
             val stored = withContext(Dispatchers.IO) { db.sitePermissionDao().getByOrigin(origin) }
             val statusFor = { res: String ->
@@ -1313,9 +1509,21 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     override fun onFileChooserRequest(acceptTypes: Array<String>, onResult: (Array<Uri>?) -> Unit) {
+        if (settings.value.kidsModeEnabled) {
+            onResult(null)
+            return
+        }
         pendingFileChooserResult?.invoke(null)
         pendingFileChooserResult = onResult
         pendingFileChooserTrigger.tryEmit(acceptTypes)
+    }
+
+    override fun onKidsModeBlocked(tabId: String, url: String) {
+        _snackbarMessages.tryEmit("Blocked in Kids Mode: not on the parent-approved allowlist")
+    }
+
+    override fun onThemeColorChanged(tabId: String, color: Int?) {
+        updateTab(tabId) { it.copy(themeColor = color) }
     }
 
     fun resolveSitePermissionDialog(allow: Boolean, remember: Boolean) {

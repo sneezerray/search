@@ -1,16 +1,16 @@
 package com.sneezerray.search
 
-import android.Manifest
 import android.app.PictureInPictureParams
+import android.app.role.RoleManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.provider.Settings
 import android.speech.RecognizerIntent
 import android.util.Rational
-import androidx.activity.ComponentActivity
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -23,13 +23,17 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
+import com.sneezerray.search.security.ParentAuthManager
+import com.sneezerray.search.ui.BrowserSheet
 import com.sneezerray.search.ui.BrowserViewModel
 import com.sneezerray.search.ui.screens.SearchBrowserApp
 import com.sneezerray.search.updates.UpdateEvent
+import com.sneezerray.search.widgets.SearchOverviewWidgetProvider
 import kotlinx.coroutines.launch
 
-class MainActivity : ComponentActivity() {
+class MainActivity : FragmentActivity() {
 
     private val viewModel: BrowserViewModel by viewModels()
 
@@ -106,6 +110,9 @@ class MainActivity : ComponentActivity() {
             viewModel.onInstallPermissionReturned()
         }
 
+    private val defaultBrowserLauncher =
+        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -161,9 +168,6 @@ class MainActivity : ComponentActivity() {
             }
         }
 
-        requestNotificationPermissionIfNeeded()
-        handleIncomingIntent(intent)
-
         val voiceAvailable = isVoiceSearchSupported()
         val pipSupported = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
@@ -178,6 +182,8 @@ class MainActivity : ComponentActivity() {
                 runtimePermissionLauncher.launch(missing.toTypedArray())
             }
         }
+
+        handleIncomingIntent(intent)
 
         setContent {
             SearchBrowserApp(
@@ -196,6 +202,11 @@ class MainActivity : ComponentActivity() {
                 onImportEncryptedBackup = { phrase ->
                     pendingBackupPassphrase = phrase
                     importBackupLauncher.launch(arrayOf("application/json", "*/*"))
+                },
+                onOfferDefaultBrowser = { offerDefaultBrowser() },
+                onOpenFeedback = { openFeedback() },
+                onAuthenticateParent = { onSuccess, onError ->
+                    ParentAuthManager.authenticate(this, onSuccess, onError)
                 },
             )
         }
@@ -241,6 +252,35 @@ class MainActivity : ComponentActivity() {
                     viewModel.openUrlFromExternalIntent(sharedText)
                 }
             }
+            SearchOverviewWidgetProvider.ACTION_SEARCH -> {
+                viewModel.navigateHome()
+                viewModel.setAddressBarExpanded(true)
+            }
+            SearchOverviewWidgetProvider.ACTION_OPEN_URL -> {
+                intent.getStringExtra(SearchOverviewWidgetProvider.EXTRA_URL)
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { viewModel.openUrlFromExternalIntent(it) }
+            }
+            SearchOverviewWidgetProvider.ACTION_WEATHER -> {
+                if (viewModel.settings.value.weatherEnabled) {
+                    viewModel.refreshWeather()
+                } else {
+                    viewModel.navigateHome()
+                    viewModel.enableWeatherWithPermission()
+                }
+            }
+            SearchOverviewWidgetProvider.ACTION_PRIVACY -> {
+                viewModel.setActiveSheet(BrowserSheet.SiteShield)
+            }
+            SearchOverviewWidgetProvider.ACTION_DISCOVER -> {
+                intent.getStringExtra(SearchOverviewWidgetProvider.EXTRA_URL)
+                    ?.takeIf { it.isNotBlank() }
+                    ?.let { viewModel.openUrlFromExternalIntent(it) }
+                    ?: run {
+                        viewModel.navigateHome()
+                        viewModel.refreshDiscoverFeed()
+                    }
+            }
         }
     }
 
@@ -275,15 +315,28 @@ class MainActivity : ComponentActivity() {
         enterPictureInPictureMode(params)
     }
 
-    private fun requestNotificationPermissionIfNeeded() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val granted = ContextCompat.checkSelfPermission(
-                this,
-                Manifest.permission.POST_NOTIFICATIONS
-            ) == PackageManager.PERMISSION_GRANTED
-            if (!granted) {
-                runtimePermissionLauncher.launch(arrayOf(Manifest.permission.POST_NOTIFICATIONS))
+    private fun offerDefaultBrowser() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val roleManager = getSystemService(RoleManager::class.java)
+            if (roleManager.isRoleAvailable(RoleManager.ROLE_BROWSER) &&
+                !roleManager.isRoleHeld(RoleManager.ROLE_BROWSER)
+            ) {
+                runCatching {
+                    defaultBrowserLauncher.launch(
+                        roleManager.createRequestRoleIntent(RoleManager.ROLE_BROWSER)
+                    )
+                }.onFailure { runCatching { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) } }
+                return
             }
+        }
+        runCatching { startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS)) }
+    }
+
+    private fun openFeedback() {
+        runCatching {
+            startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/sneezerray/search/issues"))
+            )
         }
     }
 }

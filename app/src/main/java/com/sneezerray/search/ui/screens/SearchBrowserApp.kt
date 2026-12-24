@@ -29,10 +29,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import com.sneezerray.search.ui.BrowserSheet
 import com.sneezerray.search.ui.BrowserViewModel
+import com.sneezerray.search.ui.theme.SearchBrandColors
 import com.sneezerray.search.ui.theme.SearchBrowserTheme
 import com.sneezerray.search.ui.theme.isDarkTheme
 import com.sneezerray.search.updates.UpdateUiState
@@ -50,6 +53,9 @@ fun SearchBrowserApp(
     onPickWallpaperPhoto: () -> Unit,
     onExportEncryptedBackup: (passphrase: String) -> Unit,
     onImportEncryptedBackup: (passphrase: String) -> Unit,
+    onOfferDefaultBrowser: () -> Unit,
+    onOpenFeedback: () -> Unit,
+    onAuthenticateParent: (onSuccess: () -> Unit, onError: (String) -> Unit) -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val tabs by viewModel.tabs.collectAsState()
@@ -68,6 +74,7 @@ fun SearchBrowserApp(
     val extensions by viewModel.extensions.collectAsState()
     val discoverArticles by viewModel.discoverArticles.collectAsState()
     val discoverLoading by viewModel.discoverLoading.collectAsState()
+    val weather by viewModel.weather.collectAsState()
 
     val showTabOverview by viewModel.showTabOverview.collectAsState()
     val activeSheet by viewModel.activeSheet.collectAsState()
@@ -90,11 +97,31 @@ fun SearchBrowserApp(
     val isDark = isDarkTheme(settings.themeMode, isIncognito, isSystemInDarkTheme())
 
     val snackbarHostState = remember { SnackbarHostState() }
+    var showOfflineGame by remember { mutableStateOf(false) }
+    var showKidsNotice by remember { mutableStateOf(false) }
+    var showKidsAllowlist by remember { mutableStateOf(false) }
+    var viewingLegal by remember { mutableStateOf<LegalDocument?>(null) }
+    var showDefaultBrowserDialog by remember { mutableStateOf(false) }
+    var parentAuthError by remember { mutableStateOf<String?>(null) }
 
     LaunchedEffect(Unit) {
         viewModel.snackbarMessages.collect { msg ->
             snackbarHostState.showSnackbar(msg)
         }
+    }
+
+    LaunchedEffect(Unit) {
+        viewModel.defaultBrowserOfferEvent.collect { showDefaultBrowserDialog = true }
+    }
+
+    fun requireParentAuth(action: () -> Unit) {
+        onAuthenticateParent(
+            {
+                parentAuthError = null
+                action()
+            },
+            { error -> parentAuthError = error }
+        )
     }
 
     SearchBrowserTheme(
@@ -110,8 +137,85 @@ fun SearchBrowserApp(
             onInstallNow = { viewModel.resumePendingInstallIfAllowed() }
         )
 
+        parentAuthError?.let { error ->
+            AlertDialog(
+                onDismissRequest = { parentAuthError = null },
+                title = { Text("Parent authentication") },
+                text = { Text(error) },
+                confirmButton = { TextButton(onClick = { parentAuthError = null }) { Text("OK") } }
+            )
+        }
+
+        if (showKidsNotice) {
+            KidsModeNoticeDialog(
+                onDismiss = { showKidsNotice = false },
+                onEnable = {
+                    requireParentAuth {
+                        viewModel.setKidsModeEnabled(true)
+                        viewModel.navigateHome()
+                    }
+                }
+            )
+        }
+
+        if (showKidsAllowlist) {
+            KidsAllowlistSheet(
+                allowlist = settings.kidsAllowlist,
+                onDismiss = { showKidsAllowlist = false },
+                onSave = { domains -> viewModel.setKidsAllowlist(domains) }
+            )
+        }
+
+        if (showDefaultBrowserDialog) {
+            AlertDialog(
+                onDismissRequest = {
+                    showDefaultBrowserDialog = false
+                    viewModel.markDefaultBrowserOffered()
+                },
+                title = { Text("Make Search your default browser?") },
+                text = {
+                    Text(
+                        "Optional. You can set Search as the default for web links in Android settings. " +
+                            "We will only ask once."
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = {
+                        showDefaultBrowserDialog = false
+                        viewModel.markDefaultBrowserOffered()
+                        onOfferDefaultBrowser()
+                    }) { Text("Open settings") }
+                },
+                dismissButton = {
+                    TextButton(onClick = {
+                        showDefaultBrowserDialog = false
+                        viewModel.markDefaultBrowserOffered()
+                    }) { Text("Not now") }
+                }
+            )
+        }
+
+        viewingLegal?.let { doc ->
+            LegalDocumentViewer(document = doc, onBack = { viewingLegal = null })
+            return@SearchBrowserTheme
+        }
+
+        if (showOfflineGame) {
+            OfflinePipePuzzleScreen(onBack = { showOfflineGame = false })
+            return@SearchBrowserTheme
+        }
+
         if (!settings.onboardingCompleted) {
-            OnboardingScreen(onFinish = { viewModel.completeOnboarding() })
+            OnboardingScreen(
+                settings = settings,
+                onAcceptLegal = viewModel::acceptLegalDocuments,
+                onEngineSelected = viewModel::setSearchEngine,
+                onOfferDefaultBrowser = {
+                    viewModel.markDefaultBrowserOffered()
+                    onOfferDefaultBrowser()
+                },
+                onFinish = { viewModel.completeOnboarding() }
+            )
             return@SearchBrowserTheme
         }
 
@@ -154,8 +258,15 @@ fun SearchBrowserApp(
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Main Content Layer: Homepage or GeckoView
-                if (currentTab.isHomePage) {
+                // Main Content Layer: Kids home, regular Homepage or GeckoView
+                if (currentTab.isHomePage && settings.kidsModeEnabled) {
+                    KidsModeHomeScreen(
+                        settings = settings,
+                        onOpenUrl = { viewModel.loadUrlInTab(currentTab.id, it) },
+                        onNavigate = { viewModel.loadUrlInTab(currentTab.id, it) },
+                        onParentControls = { requireParentAuth { showKidsAllowlist = true } }
+                    )
+                } else if (currentTab.isHomePage) {
                     HomepageScreen(
                         isIncognito = currentTab.isIncognito,
                         settings = settings,
@@ -165,8 +276,11 @@ fun SearchBrowserApp(
                         downloadCount = downloads.size,
                         discoverArticles = discoverArticles,
                         discoverLoading = discoverLoading,
+                        weather = weather,
                         voiceSearchAvailable = voiceSearchAvailable,
                         tabCount = tabs.size,
+                        onEnableWeather = { viewModel.enableWeatherWithPermission() },
+                        onOpenGame = { showOfflineGame = true },
                         onSearchTap = { viewModel.setAddressBarExpanded(true) },
                         onVoiceSearchTap = onVoiceSearchClick,
                         onOpenUrl = { url -> viewModel.loadUrlInTab(currentTab.id, url) },
@@ -261,7 +375,19 @@ fun SearchBrowserApp(
                             onOpenMenu = { viewModel.setActiveSheet(BrowserSheet.Menu) },
                             onOpenShield = { viewModel.setActiveSheet(BrowserSheet.SiteShield) },
                             onVoiceSearch = onVoiceSearchClick,
-                            onCopiedMessage = { /* Feedback handled nicely */ }
+                            onCopiedMessage = { /* Feedback handled nicely */ },
+                            progressBrush = remember(
+                                settings.adaptiveProgressColorEnabled,
+                                currentTab.themeColor
+                            ) {
+                                val siteColor = currentTab.themeColor
+                                if (settings.adaptiveProgressColorEnabled && siteColor != null) {
+                                    val base = Color(siteColor)
+                                    Brush.linearGradient(
+                                        listOf(base, SearchBrandColors.GoogleBlue, SearchBrandColors.GoogleRed)
+                                    )
+                                } else null
+                            }
                         )
                     }
                 }
@@ -343,7 +469,11 @@ fun SearchBrowserApp(
                 onRefresh = { viewModel.refreshDownloads() },
                 onOpenFile = { viewModel.openDownload(it) },
                 onShareFile = { viewModel.shareDownload(it) },
-                onDeleteRecord = { viewModel.deleteDownloadRecord(it) }
+                onDeleteRecord = { viewModel.deleteDownloadRecord(it) },
+                onPause = { viewModel.pauseDownload(it) },
+                onResume = { viewModel.resumeDownload(it) },
+                onCancel = { viewModel.cancelDownload(it) },
+                onRetry = { viewModel.retryDownload(it) }
             )
             BrowserSheet.SiteShield -> SiteShieldSheet(
                 tab = currentTab,
@@ -367,6 +497,34 @@ fun SearchBrowserApp(
             BrowserSheet.Settings -> SettingsSheet(
                 settings = settings,
                 sitePermissions = sitePermissions,
+                kidsAllowlist = settings.kidsAllowlist,
+                onKidsModeToggle = { enabled ->
+                    if (enabled) {
+                        showKidsNotice = true
+                    } else {
+                        requireParentAuth { viewModel.setKidsModeEnabled(false) }
+                    }
+                },
+                onOpenKidsAllowlist = { requireParentAuth { showKidsAllowlist = true } },
+                onDailyReminderToggle = { enabled ->
+                    if (enabled) {
+                        viewModel.requestDailyReminderPermission { granted ->
+                            if (granted) viewModel.setDailyReminderEnabled(true)
+                        }
+                    } else {
+                        viewModel.setDailyReminderEnabled(false)
+                    }
+                },
+                onWeatherToggle = { enabled ->
+                    if (enabled) viewModel.enableWeatherWithPermission()
+                    else viewModel.setWeatherEnabled(false)
+                },
+                onWeatherUnitChange = viewModel::setWeatherUseCelsius,
+                onLocalPersonalizationToggle = viewModel::setLocalPersonalizationEnabled,
+                onAdaptiveProgressToggle = viewModel::setAdaptiveProgressColorEnabled,
+                onOpenLegalDocument = { viewingLegal = it },
+                onOpenFeedback = onOpenFeedback,
+                onOfferDefaultBrowser = onOfferDefaultBrowser,
                 onDismiss = { viewModel.setActiveSheet(BrowserSheet.None) },
                 onThemeChange = { viewModel.setThemeMode(it) },
                 onSearchEngineChange = { viewModel.setSearchEngine(it) },

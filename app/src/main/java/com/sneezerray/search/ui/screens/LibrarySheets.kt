@@ -462,7 +462,11 @@ fun DownloadsSheet(
     onRefresh: () -> Unit,
     onOpenFile: (DownloadRecordEntity) -> Unit,
     onShareFile: (DownloadRecordEntity) -> Unit,
-    onDeleteRecord: (String) -> Unit
+    onDeleteRecord: (String) -> Unit,
+    onPause: (String) -> Unit,
+    onResume: (String) -> Unit,
+    onCancel: (String) -> Unit,
+    onRetry: (String) -> Unit
 ) {
     LaunchedEffect(Unit) { onRefresh() }
 
@@ -542,18 +546,61 @@ fun DownloadsSheet(
                                         maxLines = 1,
                                         overflow = TextOverflow.Ellipsis
                                     )
+                                    val progressText = when (item.status) {
+                                        "RUNNING", "PAUSED" -> {
+                                            val pct = if (item.totalBytes > 0) {
+                                                " · ${(item.bytesDownloaded * 100 / item.totalBytes).toInt()}%"
+                                            } else ""
+                                            val speed = if (item.status == "RUNNING" && item.speedBytesPerSec > 0) {
+                                                " · ${formatBytes(item.speedBytesPerSec)}/s"
+                                            } else ""
+                                            val eta = if (item.status == "RUNNING" && item.etaSeconds in 0..86_400) {
+                                                " · ${item.etaSeconds}s left"
+                                            } else ""
+                                            "${formatBytes(item.bytesDownloaded)} / ${formatBytes(item.totalBytes)}$pct$speed$eta"
+                                        }
+                                        "COMPLETED" -> formatBytes(if (item.totalBytes > 0) item.totalBytes else item.bytesDownloaded)
+                                        else -> formatBytes(item.totalBytes)
+                                    }
                                     Text(
-                                        text = "${item.status.replace('_', ' ').lowercase()} • ${formatBytes(item.totalBytes)}",
+                                        text = "${item.status.replace('_', ' ').lowercase()} • $progressText",
                                         style = MaterialTheme.typography.labelMedium,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
+                                    if (item.errorMessage != null && item.status != "COMPLETED") {
+                                        Text(
+                                            text = item.errorMessage,
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.error,
+                                            maxLines = 2
+                                        )
+                                    }
                                 }
                             }
-                            AnimatedVisibility(visible = item.status == "COMPLETED", enter = fadeIn(), exit = fadeOut()) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                                    horizontalArrangement = Arrangement.End
-                                ) {
+                            if (item.status == "RUNNING" || item.status == "PAUSED") {
+                                androidx.compose.material3.LinearProgressIndicator(
+                                    progress = {
+                                        if (item.totalBytes > 0) {
+                                            (item.bytesDownloaded.toFloat() / item.totalBytes).coerceIn(0f, 1f)
+                                        } else 0f
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(top = 10.dp)
+                                )
+                            }
+                            Row(
+                                modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+                                horizontalArrangement = Arrangement.End,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                when (item.status) {
+                                    "RUNNING" -> TextButton(onClick = { onPause(item.id) }) { Text("Pause") }
+                                    "PAUSED" -> TextButton(onClick = { onResume(item.id) }) { Text("Resume") }
+                                    "FAILED", "CANCELLED" -> TextButton(onClick = { onRetry(item.id) }) { Text("Retry") }
+                                }
+                                if (item.status == "RUNNING" || item.status == "PENDING" || item.status == "PAUSED") {
+                                    TextButton(onClick = { onCancel(item.id) }) { Text("Cancel") }
+                                }
+                                if (item.status == "COMPLETED") {
                                     SpringIconButton(onClick = { onOpenFile(item) }, modifier = Modifier.size(36.dp)) {
                                         Icon(Icons.Rounded.OpenInNew, contentDescription = "Open file", modifier = Modifier.size(19.dp))
                                     }
@@ -561,11 +608,6 @@ fun DownloadsSheet(
                                         Icon(Icons.Rounded.Share, contentDescription = "Share file", modifier = Modifier.size(19.dp))
                                     }
                                 }
-                            }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.End
-                            ) {
                                 TextButton(onClick = { onDeleteRecord(item.id) }) {
                                     Text("Remove", color = MaterialTheme.colorScheme.error)
                                 }

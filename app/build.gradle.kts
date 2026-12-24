@@ -102,6 +102,8 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
+    // Room schema generation can race across ABI/release KSP workers when incremental caches are reused.
+    incremental = false
 }
 
 dependencies {
@@ -109,6 +111,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.biometric)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)

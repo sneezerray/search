@@ -10,6 +10,8 @@ import com.sneezerray.search.data.sync.WebDavSyncClient
 import com.sneezerray.search.downloads.DownloadCoordinator
 import com.sneezerray.search.engine.ContentBlockerEngine
 import com.sneezerray.search.engine.ExtensionEngine
+import com.sneezerray.search.data.weather.WeatherRepository
+import com.sneezerray.search.notifications.NotificationHelper
 import com.sneezerray.search.updates.GitHubReleaseRepository
 import com.sneezerray.search.updates.UpdateManager
 import okhttp3.OkHttpClient
@@ -25,8 +27,9 @@ class AppContainer(context: Context) {
 
     val contentBlockerEngine: ContentBlockerEngine = ContentBlockerEngine(context)
     val extensionEngine: ExtensionEngine = ExtensionEngine()
-    val discoverRepository: DiscoverRepository = DiscoverRepository(httpClient)
-    val downloadCoordinator: DownloadCoordinator = DownloadCoordinator(context, database.downloadDao())
+    val discoverRepository: DiscoverRepository = DiscoverRepository(httpClient, database.discoverCacheDao())
+    val weatherRepository: WeatherRepository = WeatherRepository(context, httpClient, database.weatherDao())
+    val downloadCoordinator: DownloadCoordinator = DownloadCoordinator(context, httpClient, database.downloadDao())
     val updateRepository: GitHubReleaseRepository = GitHubReleaseRepository(httpClient)
     val updateManager: UpdateManager = UpdateManager(context, httpClient)
 
@@ -41,6 +44,6 @@ class SearchApplication : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
-        container.downloadCoordinator.ensureNotificationChannel()
+        NotificationHelper.ensureChannels(this)
     }
 }

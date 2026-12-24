@@ -35,4 +35,6 @@ interface GeckoTabCallbacks {
         onResult: (Boolean) -> Unit
     )
     fun onFileChooserRequest(acceptTypes: Array<String>, onResult: (Array<Uri>?) -> Unit)
+    fun onKidsModeBlocked(tabId: String, url: String)
+    fun onThemeColorChanged(tabId: String, color: Int?)
 }

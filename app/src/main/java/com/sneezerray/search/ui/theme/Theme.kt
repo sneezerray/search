@@ -240,6 +240,50 @@ private val SearchTypography = Typography(
     )
 )
 
+/** Subtle seasonal accents applied to ambient homepage glows, following the device calendar. */
+object SeasonalPalette {
+    enum class Season { SPRING, SUMMER, AUTUMN, WINTER }
+
+    fun current(month: Int = java.util.Calendar.getInstance().get(java.util.Calendar.MONTH) + 1): Season {
+        return when (month) {
+            3, 4, 5 -> Season.SPRING
+            6, 7, 8 -> Season.SUMMER
+            9, 10, 11 -> Season.AUTUMN
+            else -> Season.WINTER
+        }
+    }
+
+    fun ambientColors(season: Season, dark: Boolean): List<Color> {
+        val alpha = if (dark) 0.18f else 0.14f
+        return when (season) {
+            Season.SPRING -> listOf(
+                Color(0xFF34A853).copy(alpha = alpha),
+                Color(0xFFFBBC05).copy(alpha = alpha)
+            )
+            Season.SUMMER -> listOf(
+                Color(0xFF4285F4).copy(alpha = alpha),
+                Color(0xFFFBBC05).copy(alpha = alpha)
+            )
+            Season.AUTUMN -> listOf(
+                Color(0xFFEA4335).copy(alpha = alpha),
+                Color(0xFFFF9800).copy(alpha = alpha)
+            )
+            Season.WINTER -> listOf(
+                Color(0xFF4285F4).copy(alpha = alpha),
+                Color(0xFF7C3F90).copy(alpha = alpha)
+            )
+        }
+    }
+
+    val Season.label: String
+        get() = when (this) {
+            Season.SPRING -> "Spring"
+            Season.SUMMER -> "Summer"
+            Season.AUTUMN -> "Autumn"
+            Season.WINTER -> "Winter"
+        }
+}
+
 fun isDarkTheme(
     themeMode: ThemeMode,
     isIncognito: Boolean,

@@ -42,6 +42,9 @@ class TabPoolManager(
     private val canGoForwardMap = mutableMapOf<String, Boolean>()
     private val incognitoSessions = mutableSetOf<String>()
 
+    /** Set while Kids Mode is active; every top-level and subframe load must pass this guard. */
+    var kidsModeGuard: ((String) -> Boolean)? = null
+
     private val runtime: GeckoRuntime by lazy { createRuntime() }
     private lateinit var contentBlockingSettings: ContentBlocking.Settings
 
@@ -231,6 +234,11 @@ class TabPoolManager(
                 request: GeckoSession.NavigationDelegate.LoadRequest
             ): GeckoResult<AllowOrDeny>? {
                 val uri = request.uri
+                val guard = kidsModeGuard
+                if (guard != null && !guard(uri)) {
+                    callbacks.onKidsModeBlocked(tabId, uri)
+                    return GeckoResult.deny()
+                }
                 if (!UrlUtils.isSafeWebScheme(uri)) {
                     promptExternalIntent(uri)
                     return GeckoResult.deny()
@@ -253,6 +261,7 @@ class TabPoolManager(
                 session: GeckoSession,
                 request: GeckoSession.NavigationDelegate.LoadRequest
             ): GeckoResult<AllowOrDeny>? {
+                if (kidsModeGuard?.invoke(request.uri) == false) return GeckoResult.deny()
                 val check = contentBlocker.evaluateRequest(
                     request.uri,
                     currentHosts[tabId].orEmpty()
@@ -325,6 +334,19 @@ class TabPoolManager(
                 }
             }
 
+            override fun onWebAppManifest(session: GeckoSession, manifest: org.json.JSONObject) {
+                val raw = manifest.optString("theme_color", "")
+                val parsed = runCatching {
+                    val hex = raw.removePrefix("#")
+                    if (hex.length == 8 || hex.length == 6) {
+                        android.graphics.Color.parseColor(
+                            if (hex.length == 6) "#FF$hex" else "#$hex"
+                        )
+                    } else null
+                }.getOrNull()
+                callbacks.onThemeColorChanged(tabId, parsed)
+            }
+
             override fun onFullScreen(session: GeckoSession, fullScreen: Boolean) {
                 callbacks.onFullScreenChanged(if (fullScreen) views[tabId] else null, fullScreen)
             }
@@ -333,6 +355,10 @@ class TabPoolManager(
                 session: GeckoSession,
                 response: org.mozilla.geckoview.WebResponse
             ) {
+                if (kidsModeGuard != null) {
+                    callbacks.onKidsModeBlocked(tabId, response.uri)
+                    return
+                }
                 val headers = response.headers
                 val disposition = headers["Content-Disposition"] ?: headers["content-disposition"]
                 val mimeType = headers["Content-Type"] ?: headers["content-type"]
@@ -554,6 +580,7 @@ class TabPoolManager(
     }
 
     private fun promptExternalIntent(url: String) {
+        if (kidsModeGuard != null) return
         runCatching {
             val intent = if (url.startsWith("intent://")) {
                 Intent.parseUri(url, Intent.URI_INTENT_SCHEME).apply {
