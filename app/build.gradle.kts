@@ -104,8 +104,6 @@ android {
 
 ksp {
     arg("room.schemaLocation", "$projectDir/schemas")
-    // Room exports the same schema file for every variant; incremental caches have produced truncated JSON on CI.
-    incremental = false
 }
 
 // Debug and release KSP share room.schemaLocation; serializing them prevents concurrent writes
