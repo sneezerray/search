@@ -262,7 +262,7 @@ fun SearchBrowserTheme(
 
     val activity = LocalContext.current as? Activity
     DisposableEffect(useDark, activity) {
-        val controller = activity?.let { WindowCompat.getInsetsController(it, it.window.decorView) }
+        val controller = activity?.let { WindowCompat.getInsetsController(it.window, it.window.decorView) }
         val previousStatus = controller?.isAppearanceLightStatusBars
         val previousNavigation = controller?.isAppearanceLightNavigationBars
         controller?.let { insetsController ->

@@ -30,6 +30,7 @@ import com.sneezerray.search.data.local.SitePermissionEntity
 import com.sneezerray.search.data.local.TabGroupEntity
 import com.sneezerray.search.data.model.ClosedTabRecord
 import com.sneezerray.search.data.model.CookiePolicy
+import com.sneezerray.search.data.model.ThemeMode
 import com.sneezerray.search.data.model.DiscoverArticle
 import com.sneezerray.search.data.model.HomepageWallpaper
 import com.sneezerray.search.data.model.PageErrorInfo
@@ -214,7 +215,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private var updateJob: Job? = null
 
     private fun effectiveDark(settings: BrowserSettings, isIncognito: Boolean = false): Boolean {
-        val uiMode = application.resources.configuration.uiMode
+        val uiMode = getApplication<Application>().resources.configuration.uiMode
         val systemDark = (uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
         return isDarkTheme(settings.themeMode, isIncognito, systemDark)
     }
@@ -279,11 +280,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private suspend fun seedDefaultsIfNeeded() = withContext(Dispatchers.IO) {
         if (db.shortcutDao().count() == 0) {
             val defaults = listOf(
-                FavoriteShortcutEntity("sc_google", "Google", "https://www.google.com", SearchBrandColors.GoogleBlue.toArgb(), 0),
-                FavoriteShortcutEntity("sc_wiki", "Wikipedia", "https://www.wikipedia.org", SearchBrandColors.ExtensionPurple.toArgb(), 1),
-                FavoriteShortcutEntity("sc_youtube", "YouTube", "https://m.youtube.com", SearchBrandColors.GoogleRed.toArgb(), 2),
-                FavoriteShortcutEntity("sc_github", "GitHub", "https://github.com", SearchBrandColors.GoogleYellow.toArgb(), 3),
-                FavoriteShortcutEntity("sc_news", "News", "https://news.google.com", SearchBrandColors.GoogleGreen.toArgb(), 4)
+                FavoriteShortcutEntity("sc_google", "Google", "https://www.google.com", SearchBrandColors.GoogleBlue.toArgb().toLong(), 0),
+                FavoriteShortcutEntity("sc_wiki", "Wikipedia", "https://www.wikipedia.org", SearchBrandColors.ExtensionPurple.toArgb().toLong(), 1),
+                FavoriteShortcutEntity("sc_youtube", "YouTube", "https://m.youtube.com", SearchBrandColors.GoogleRed.toArgb().toLong(), 2),
+                FavoriteShortcutEntity("sc_github", "GitHub", "https://github.com", SearchBrandColors.GoogleYellow.toArgb().toLong(), 3),
+                FavoriteShortcutEntity("sc_news", "News", "https://news.google.com", SearchBrandColors.GoogleGreen.toArgb().toLong(), 4)
             )
             defaults.forEach { db.shortcutDao().upsertShortcut(it) }
         }
