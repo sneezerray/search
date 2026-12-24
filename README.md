@@ -54,15 +54,15 @@ See `docs/RECOVERY_NOTES.md` for recovery details and `docs/ASSETS.md` for devel
 
 ## Beta Release (BETA — PRE-RELEASE)
 
-The currently published beta is **Search v2.0.0 Beta 1** (`v2.0.0-beta.1`, `versionCode 2`, `versionName 2.0.0-beta.1`). Its APKs were signed with a runner-generated debug key. Android rejects in-place upgrades when the installed APK was signed with a different key; the next prerelease uses a persistent key, but cannot reuse the lost old private key. Back up exportable browser data before migrating because uninstalling the old build deletes its local data.
+The currently published beta is **Search 2.0.0-beta.3** (`v2.0.0-beta.3`, `versionCode 4`, legal version 3), a pre-release signed with the persistent prerelease key supplied through GitHub Actions secrets.
 
-- Release page: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.1
-- Universal debug APK: https://github.com/sneezerray/search/releases/download/v2.0.0-beta.1/app-universal-debug.apk
-- ABI APKs: `app-arm64-v8a-debug.apk`, `app-armeabi-v7a-debug.apk`, `app-x86_64-debug.apk`
+- Release page: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.3
+- ABI APKs: `Search-arm64-v8a-debug.apk`, `Search-armeabi-v7a-debug.apk`, `Search-x86_64-debug.apk`
 - SHA-256 checksums: `checksums.txt` (also embedded in the release notes)
 - Full notes and installation instructions: `docs/BETA_RELEASE_NOTES.md`
+- Previous beta: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.1 (`versionCode 2`, runner-generated debug signing key). Android rejects in-place upgrades when the signing key differs, so beta.1 users must back up exportable browser data and uninstall beta.1 before installing beta.3.
 
-Version `2.0.0-beta.3` (`versionCode 4`, legal version 3) adds the home-screen widget, Kids Mode, weather card, offline puzzle, resumable downloads, contextual permissions, daily reminder opt-in, Kids/legal acceptance, and storage optimization. Its CI build and APK verification passed; publication as the next **pre-release** is pending restoration of the four persistent signing secrets in GitHub Actions (described in `docs/BETA_RELEASE_NOTES.md`). Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes. Beta builds are debug variants for testing only and are **not** stable production releases.
+Version `2.0.0-beta.3` adds the home-screen widget, Kids Mode, weather card, offline "Pipe Pathway" puzzle, resumable downloads, contextual permissions, daily reminder opt-in, separate legal acceptance (version 3), and storage optimization. Compared with `v2.0.0-beta.1` (which also shipped a 525,143,907 B universal APK, now omitted): arm64-v8a 208,179,039 → 116,110,874 B (−44.2%), armeabi-v7a 171,721,211 → 111,216,922 B (−35.2%), x86_64 226,559,541 → 122,535,748 B (−45.9%). All three ABIs and all features are retained. Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes. Beta builds are debug variants for testing only and are **not** stable production releases.
 
 ## Known Limitations
 

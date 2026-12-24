@@ -28,7 +28,7 @@ This GeckoView-based beta (2.0.0 Beta 3) is intended for testing and feedback; e
 1. Download the ABI-specific APK matching your device (`Search-arm64-v8a-debug.apk`, `Search-armeabi-v7a-debug.apk`, or `Search-x86_64-debug.apk`).
 2. Verify the file against `checksums.txt` (`sha256sum -c checksums.txt`).
 3. Allow installation from this source when Android prompts, then install the APK (for example: `adb install -r Search-arm64-v8a-debug.apk`).
-4. Future prereleases signed with the same persistent key can upgrade in place.
+4. Upgrading from `v2.0.0-beta.1` requires uninstalling the old build first: beta.1 used a runner-generated debug key, while beta.3 begins the persistent signing identity. Back up exportable browser data before uninstalling. Future prereleases signed with the same persistent key can upgrade in place.
 
 ## Testing disclaimer
 
