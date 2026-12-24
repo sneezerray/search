@@ -3,7 +3,6 @@ package com.sneezerray.search.engine
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
-import com.sneezerray.search.data.model.BlockCategory
 import com.sneezerray.search.data.model.PageErrorInfo
 import com.sneezerray.search.data.model.PendingDownloadPrompt
 import com.sneezerray.search.data.model.PendingExternalIntent

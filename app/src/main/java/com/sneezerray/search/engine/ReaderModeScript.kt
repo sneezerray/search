@@ -48,7 +48,7 @@ object ReaderModeScript {
                     if (!response.isSuccessful) return@use null
                     val body = response.body ?: return@use null
                     val contentType = body.contentType()?.toString().orEmpty()
-                    if (!contentType.contains("text/html", ignoreFirst = true)) return@use null
+                    if (!contentType.contains("text/html", ignoreCase = true)) return@use null
                     body.string()
                 }
             }.getOrNull() ?: return@withContext null

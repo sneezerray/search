@@ -6,7 +6,6 @@ import android.graphics.Color
 import android.net.Uri
 import android.os.Looper
 import android.view.ViewGroup
-import com.sneezerray.search.data.model.BlockCategory
 import com.sneezerray.search.data.model.CookiePolicy
 import com.sneezerray.search.data.model.PageErrorInfo
 import com.sneezerray.search.data.model.PendingDownloadPrompt
@@ -39,6 +38,8 @@ class TabPoolManager(
     private val views = mutableMapOf<String, GeckoView>()
     private val currentUrls = mutableMapOf<String, String>()
     private val currentHosts = mutableMapOf<String, String>()
+    private val canGoBackMap = mutableMapOf<String, Boolean>()
+    private val canGoForwardMap = mutableMapOf<String, Boolean>()
     private val incognitoSessions = mutableSetOf<String>()
 
     private val runtime: GeckoRuntime by lazy { createRuntime() }
@@ -73,9 +74,9 @@ class TabPoolManager(
 
     fun currentUrl(tabId: String): String? = currentUrls[tabId]
 
-    fun canGoBack(tabId: String): Boolean = sessions[tabId]?.canGoBack() == true
+    fun canGoBack(tabId: String): Boolean = canGoBackMap[tabId] == true
 
-    fun canGoForward(tabId: String): Boolean = sessions[tabId]?.canGoForward() == true
+    fun canGoForward(tabId: String): Boolean = canGoForwardMap[tabId] == true
 
     fun goBack(tabId: String) {
         sessions[tabId]?.goBack()
@@ -124,12 +125,13 @@ class TabPoolManager(
         }
         val flags = if (forward) 0 else GeckoSession.FINDER_FIND_BACKWARDS
         session.finder.find(query, flags).then(
-            GeckoResult.OnValueListener { result, exception ->
-                if (exception != null || result == null || !result.found) {
-                    onResult(0, 0)
-                } else {
-                    onResult(result.current, result.total)
-                }
+            GeckoResult.OnValueListener<GeckoSession.FinderResult, Void> { result ->
+                if (result == null || !result.found) onResult(0, 0)
+                else onResult(result.current, result.total)
+                null
+            },
+            GeckoResult.OnExceptionListener<Void> { _ ->
+                onResult(0, 0)
                 null
             }
         )
@@ -194,6 +196,8 @@ class TabPoolManager(
                     views.clear()
                     currentUrls.clear()
                     currentHosts.clear()
+                    canGoBackMap.clear()
+                    canGoForwardMap.clear()
                 }
             })
         }
@@ -213,10 +217,12 @@ class TabPoolManager(
             }
 
             override fun onCanGoBack(session: GeckoSession, canGoBack: Boolean) {
+                canGoBackMap[tabId] = canGoBack
                 callbacks.onCanGoBackChanged(tabId, canGoBack)
             }
 
             override fun onCanGoForward(session: GeckoSession, canGoForward: Boolean) {
+                canGoForwardMap[tabId] = canGoForward
                 callbacks.onCanGoForwardChanged(tabId, canGoForward)
             }
 
@@ -405,7 +411,8 @@ class TabPoolManager(
                     origin = originOf(uri),
                     resources = resources
                 ) { allow ->
-                    if (allow) callback.grant(video, audio) else callback.reject()
+                    if (allow) callback.grant(video?.firstOrNull(), audio?.firstOrNull())
+                    else callback.reject()
                 }
             }
         })
@@ -496,7 +503,6 @@ class TabPoolManager(
     fun destroyTab(tabId: String, wasIncognito: Boolean, remainingIncognitoCount: Int) {
         views.remove(tabId)?.let { view ->
             (view.parent as? ViewGroup)?.removeView(view)
-            view.setSession(null)
         }
         sessions.remove(tabId)?.let { session ->
             detachDelegates(session)
@@ -505,6 +511,8 @@ class TabPoolManager(
         incognitoSessions.remove(tabId)
         currentUrls.remove(tabId)
         currentHosts.remove(tabId)
+        canGoBackMap.remove(tabId)
+        canGoForwardMap.remove(tabId)
         if (wasIncognito && remainingIncognitoCount == 0) {
             runtime.getStorageController().clearData(StorageController.ClearFlags.COOKIES)
         }
@@ -522,7 +530,6 @@ class TabPoolManager(
     fun destroyAll() {
         views.values.forEach { view ->
             (view.parent as? ViewGroup)?.removeView(view)
-            view.setSession(null)
         }
         sessions.values.forEach { session ->
             detachDelegates(session)
@@ -533,6 +540,8 @@ class TabPoolManager(
         incognitoSessions.clear()
         currentUrls.clear()
         currentHosts.clear()
+        canGoBackMap.clear()
+        canGoForwardMap.clear()
     }
 
     private fun detachDelegates(session: GeckoSession) {

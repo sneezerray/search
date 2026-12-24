@@ -424,7 +424,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun goBack(): Boolean {
         if (_fullscreenVideoView.value != null) {
-            onHideCustomView()
+            onFullScreenChanged(null, false)
             return true
         }
         if (_readerArticle.value != null) {
@@ -949,40 +949,6 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun dismissExternalIntent() {
         _pendingExternalIntent.value = null
-    }
-
-    fun resolveSitePermissionDialog(allow: Boolean, remember: Boolean) {
-        val pending = _pendingSitePermission.value ?: return
-        _pendingSitePermission.value = null
-
-        if (pending.isGeolocation) {
-            pending.geoCallback?.invoke(pending.origin, allow, remember)
-            if (remember) {
-                updateStoredSitePermission(pending.origin) {
-                    it.copy(location = if (allow) PermissionStatus.ALLOW.name else PermissionStatus.DENY.name)
-                }
-            }
-        } else {
-            val req = pending.permissionRequest
-            if (req != null) {
-                if (allow) req.grant(req.resources) else req.deny()
-            }
-            if (remember) {
-                updateStoredSitePermission(pending.origin) { current ->
-                    var next = current
-                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in pending.requestedResources) {
-                        next = next.copy(camera = if (allow) PermissionStatus.ALLOW.name else PermissionStatus.DENY.name)
-                    }
-                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in pending.requestedResources) {
-                        next = next.copy(microphone = if (allow) PermissionStatus.ALLOW.name else PermissionStatus.DENY.name)
-                    }
-                    if (PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID in pending.requestedResources) {
-                        next = next.copy(protectedMedia = if (allow) PermissionStatus.ALLOW.name else PermissionStatus.DENY.name)
-                    }
-                    next
-                }
-            }
-        }
     }
 
     private fun updateStoredSitePermission(
