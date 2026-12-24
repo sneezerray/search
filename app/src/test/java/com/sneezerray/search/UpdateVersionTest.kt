@@ -3,6 +3,7 @@ package com.sneezerray.search
 import com.sneezerray.search.updates.ChecksumParser
 import com.sneezerray.search.updates.GitHubReleaseRepository
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -34,6 +35,11 @@ class UpdateVersionTest {
         assertEquals(expected, ChecksumParser.from("sha256:$expected"))
         assertEquals(expected, ChecksumParser.from("$expected  search.apk"))
         assertNull(ChecksumParser.from("not-a-checksum"))
-        assertTrue(GitHubReleaseRepository.ReleaseVersion.isNewerThanInstalled(3))
+        assertFalse(
+            GitHubReleaseRepository.ReleaseVersion.isNewerThanInstalled(BuildConfig.VERSION_CODE)
+        )
+        assertTrue(
+            GitHubReleaseRepository.ReleaseVersion.isNewerThanInstalled(BuildConfig.VERSION_CODE + 1)
+        )
     }
 }
