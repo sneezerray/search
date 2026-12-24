@@ -1,16 +1,14 @@
 package com.sneezerray.search.engine
 
-import android.webkit.WebView
 import com.sneezerray.search.data.local.ExtensionScriptEntity
 import java.util.UUID
 
 /**
- * Modular UserScript / ContentScript engine for Android WebView.
+ * Modular UserScript / ContentScript engine for GeckoView.
  *
- * Architectural Limitation Notice:
- * Android WebView does not natively expose Chrome's `chrome.*` extension APIs or `.crx` runtime.
- * This engine provides standards-inspired UserScript injection (`@match`, `@run-at`, JS/CSS rules)
- * executed safely within the page context.
+ * GeckoView does not expose Chrome's `chrome.*` extension APIs or `.crx` runtime. Matching scripts
+ * are injected into top-level HTML documents by the GeckoView navigation layer using
+ * `WebRequest`/`WebResponse` rewriting, with `@match` and `@run-at` respected.
  */
 class ExtensionEngine {
 
@@ -21,17 +19,22 @@ class ExtensionEngine {
         activeScripts = scripts
     }
 
-    fun injectMatchingScripts(webView: WebView, url: String, stage: String) {
-        if (url.isBlank() || url.startsWith("about:")) return
-        val matching = activeScripts.filter { script ->
+    fun matchingScripts(url: String, stage: String): List<ExtensionScriptEntity> {
+        if (url.isBlank() || url.startsWith("about:")) return emptyList()
+        return activeScripts.filter { script ->
             script.enabled &&
                 script.runAt.equals(stage, ignoreCase = true) &&
                 matchesAnyPattern(url, script.matchPatterns)
         }
-        matching.forEach { script ->
-            val wrapped = "(function(){try{\n${script.code}\n}catch(e){console.warn('SearchExtensionError',e);}})();"
-            webView.evaluateJavascript(wrapped, null)
-        }
+    }
+
+    fun injectionTags(url: String, stage: String): String =
+        matchingScripts(url, stage).joinToString("\n") { tagFor(it) }
+
+    private fun tagFor(script: ExtensionScriptEntity): String {
+        val safeCode = script.code.replace("</script", "<\\/script", ignoreCase = true)
+        val wrapped = "(function(){try{\n$safeCode\n}catch(e){console.warn('SearchExtensionError',e);}})();"
+        return "<script data-search-userscript=\"${script.id}\">$wrapped</script>"
     }
 
     fun matchesAnyPattern(url: String, patternsRaw: String): Boolean {

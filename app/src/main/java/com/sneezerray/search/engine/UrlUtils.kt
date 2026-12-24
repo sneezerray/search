@@ -1,7 +1,6 @@
 package com.sneezerray.search.engine
 
 import android.net.Uri
-import android.webkit.URLUtil
 import com.sneezerray.search.data.model.SearchEngine
 import java.net.URLEncoder
 import java.nio.charset.StandardCharsets
@@ -78,12 +77,43 @@ object UrlUtils {
         contentDisposition: String?,
         mimeType: String?
     ): String {
-        val guessed = URLUtil.guessFileName(url, contentDisposition, mimeType)
+        val guessed = guessFileName(url, contentDisposition, mimeType)
         val cleaned = guessed
             .replace(Regex("[\\\\/:*?\"<>|\\x00-\\x1F]"), "_")
             .trim()
             .trimStart('.')
         return cleaned.ifBlank { "download_${System.currentTimeMillis()}" }
+    }
+
+    private fun guessFileName(
+        url: String,
+        contentDisposition: String?,
+        mimeType: String?
+    ): String {
+        val dispositionName = Regex("""(?i)filename\*?=(?:UTF-8''|\"?)([^";]+)""")
+            .find(contentDisposition.orEmpty())?.groupValues?.get(1)
+            ?.trim('"', '\'')?.substringAfterLast('/')
+        if (!dispositionName.isNullOrBlank()) return dispositionName
+        val path = runCatching { Uri.parse(url).path }.getOrNull().orEmpty()
+        val lastSegment = path.substringAfterLast('/')
+        if (lastSegment.contains('.') && !lastSegment.startsWith('.')) return lastSegment
+        val extension = when (mimeType?.substringBefore(';')?.trim()?.lowercase(Locale.ROOT)) {
+            "text/html" -> ".html"
+            "text/plain" -> ".txt"
+            "application/json" -> ".json"
+            "application/pdf" -> ".pdf"
+            "image/jpeg" -> ".jpg"
+            "image/png" -> ".png"
+            "image/gif" -> ".gif"
+            "image/webp" -> ".webp"
+            "audio/mpeg" -> ".mp3"
+            "audio/ogg" -> ".ogg"
+            "video/mp4" -> ".mp4"
+            "video/webm" -> ".webm"
+            "application/zip" -> ".zip"
+            else -> ".bin"
+        }
+        return "download_${System.currentTimeMillis()}$extension"
     }
 
     fun isPotentiallyRiskyDownload(fileName: String, mimeType: String?): Boolean {

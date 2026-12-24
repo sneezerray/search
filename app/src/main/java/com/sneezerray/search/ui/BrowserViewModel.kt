@@ -6,12 +6,6 @@ import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.net.Uri
 import android.view.View
-import android.webkit.DownloadListener
-import android.webkit.GeolocationPermissions
-import android.webkit.PermissionRequest
-import android.webkit.ValueCallback
-import android.webkit.WebChromeClient
-import android.webkit.WebView
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.compose.ui.graphics.toArgb
@@ -49,7 +43,8 @@ import com.sneezerray.search.engine.ExtensionEngine
 import com.sneezerray.search.engine.ReaderModeScript
 import com.sneezerray.search.engine.TabPoolManager
 import com.sneezerray.search.engine.UrlUtils
-import com.sneezerray.search.engine.WebTabCallbacks
+import com.sneezerray.search.engine.GeckoTabCallbacks
+import org.mozilla.geckoview.GeckoView
 import com.sneezerray.search.updates.GitHubReleaseRepository
 import com.sneezerray.search.updates.ReleaseInfo
 import com.sneezerray.search.updates.UpdateEvent
@@ -90,12 +85,14 @@ sealed interface BrowserSheet {
 data class PendingSitePermissionDialog(
     val origin: String,
     val isGeolocation: Boolean,
-    val permissionRequest: PermissionRequest? = null,
-    val geoCallback: GeolocationPermissions.Callback? = null,
-    val requestedResources: List<String> = emptyList()
+    val requestedResources: List<String> = emptyList(),
+    val onResult: ((Boolean) -> Unit)? = null
 )
 
-class BrowserViewModel(application: Application) : AndroidViewModel(application), WebTabCallbacks {
+class BrowserViewModel(application: Application) : AndroidViewModel(application), GeckoTabCallbacks {
+
+    var androidPermissionRequester: ((Array<String>, (Boolean) -> Unit) -> Unit)? = null
+    private var lastFindQuery: String = ""
 
     private val container = (application as SearchApplication).container
     private val db = container.database
@@ -186,7 +183,6 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     private val _fullscreenVideoView = MutableStateFlow<View?>(null)
     val fullscreenVideoView: StateFlow<View?> = _fullscreenVideoView.asStateFlow()
-    private var customViewCallback: WebChromeClient.CustomViewCallback? = null
 
     private val _pendingDownload = MutableStateFlow<PendingDownloadPrompt?>(null)
     val pendingDownload: StateFlow<PendingDownloadPrompt?> = _pendingDownload.asStateFlow()
@@ -197,8 +193,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val _pendingSitePermission = MutableStateFlow<PendingSitePermissionDialog?>(null)
     val pendingSitePermission: StateFlow<PendingSitePermissionDialog?> = _pendingSitePermission.asStateFlow()
 
-    private val _pendingFileCallback = MutableStateFlow<Pair<ValueCallback<Array<Uri>>, WebChromeClient.FileChooserParams>?>(null)
-    val pendingFileChooserTrigger = MutableSharedFlow<WebChromeClient.FileChooserParams>(extraBufferCapacity = 1)
+    private var pendingFileChooserResult: ((Array<Uri>?) -> Unit)? = null
+    val pendingFileChooserTrigger = MutableSharedFlow<Array<String>>(extraBufferCapacity = 1)
 
     private val _snackbarMessages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val snackbarMessages = _snackbarMessages.asSharedFlow()
@@ -223,17 +219,11 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     private val _webDavConfig = MutableStateFlow(settingsRepo.getWebDavConfig())
     val webDavConfig: StateFlow<WebDavConfig> = _webDavConfig.asStateFlow()
 
-    private val downloadListener = DownloadListener { url, userAgent, contentDisposition, mimetype, contentLength ->
-        val prompt = downloadCoordinator.buildPrompt(url, userAgent, contentDisposition, mimetype, contentLength)
-        _pendingDownload.value = prompt
-    }
-
     val tabPool = TabPoolManager(
         context = application.applicationContext,
         contentBlocker = contentBlocker,
-        extensionEngine = extensionEngine,
         callbacks = this,
-        downloadListener = downloadListener
+        downloadCoordinator = downloadCoordinator
     )
 
     private var lastRecordedHistoryUrl: String = ""
@@ -337,8 +327,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    fun getOrCreateWebViewForTab(tab: TabUiState, isDarkTheme: Boolean): WebView {
-        val wv = tabPool.getOrCreateWebView(
+    fun getOrCreateGeckoViewForTab(tab: TabUiState, isDarkTheme: Boolean): GeckoView {
+        val view = tabPool.getOrCreateView(
             tabId = tab.id,
             isIncognito = tab.isIncognito,
             isDesktopMode = tab.isDesktopMode,
@@ -346,10 +336,10 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
             isDarkTheme = isDarkTheme,
             settings = settings.value
         )
-        if (!tab.isHomePage && tab.url.isNotBlank() && wv.url.isNullOrBlank()) {
-            wv.loadUrl(tab.url)
+        if (!tab.isHomePage && tab.url.isNotBlank() && tabPool.currentUrl(tab.id).isNullOrBlank()) {
+            tabPool.loadUri(tab.id, tab.url)
         }
-        return wv
+        return view
     }
 
     fun submitOmniboxInput(rawInput: String, targetTabId: String? = null) {
@@ -387,7 +377,18 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
                 blockedDomains = emptyList()
             )
         }
-        tabPool.getExisting(tabId)?.loadUrl(url)
+        val tab = _tabs.value.find { it.id == tabId }
+        if (tab != null) {
+            tabPool.loadUrl(
+                tabId = tabId,
+                url = url,
+                isIncognito = tab.isIncognito,
+                isDesktopMode = tab.isDesktopMode,
+                zoomPercent = tab.zoomPercent,
+                isDarkTheme = effectiveDark(settings.value, tab.isIncognito),
+                browserSettings = settings.value
+            )
+        }
         persistNormalTabsAsync()
     }
 
@@ -405,7 +406,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun navigateHome() {
         val tab = activeTab.value ?: return
-        tabPool.getExisting(tab.id)?.stopLoading()
+        tabPool.stopLoading(tab.id)
         updateTab(tab.id) {
             it.copy(
                 isHomePage = true,
@@ -448,9 +449,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         }
         val tab = activeTab.value ?: return false
         if (tab.isHomePage) return false
-        val wv = tabPool.getExisting(tab.id)
-        return if (wv != null && wv.canGoBack()) {
-            wv.goBack()
+        return if (tabPool.canGoBack(tab.id)) {
+            tabPool.goBack(tab.id)
             true
         } else {
             navigateHome()
@@ -460,26 +460,24 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
 
     fun goForward() {
         val tab = activeTab.value ?: return
-        val wv = tabPool.getExisting(tab.id) ?: return
         if (tab.isHomePage) {
-            if (wv.url != null) {
+            if (tabPool.currentUrl(tab.id) != null) {
                 updateTab(tab.id) { it.copy(isHomePage = false) }
             }
-        } else if (wv.canGoForward()) {
-            wv.goForward()
+        } else if (tabPool.canGoForward(tab.id)) {
+            tabPool.goForward(tab.id)
         }
     }
 
     fun reloadOrStop() {
         val tab = activeTab.value ?: return
         if (tab.isHomePage) return
-        val wv = tabPool.getExisting(tab.id) ?: return
         if (tab.isLoading) {
-            wv.stopLoading()
+            tabPool.stopLoading(tab.id)
             updateTab(tab.id) { it.copy(isLoading = false, progress = 0) }
         } else {
             updateTab(tab.id) { it.copy(sslFailure = null, pageError = null) }
-            wv.reload()
+            tabPool.reload(tab.id)
         }
     }
 
@@ -606,10 +604,17 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         val tab = activeTab.value ?: return
         val next = !tab.isDesktopMode
         updateTab(tab.id) { it.copy(isDesktopMode = next) }
-        tabPool.getExisting(tab.id)?.let { wv ->
+        tabPool.getExistingSession(tab.id)?.let { session ->
             val isDark = effectiveDark(settings.value, tab.isIncognito)
-            tabPool.applySettings(wv, tab.isIncognito, next, tab.zoomPercent, isDark, settings.value)
-            if (!tab.isHomePage) wv.reload()
+            tabPool.applySettings(
+                session = session,
+                isIncognito = tab.isIncognito,
+                isDesktopMode = next,
+                zoomPercent = tab.zoomPercent,
+                isDarkTheme = isDark,
+                browserSettings = settings.value
+            )
+            if (!tab.isHomePage) tabPool.reload(tab.id)
         }
         persistNormalTabsAsync()
     }
@@ -618,9 +623,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         val tab = activeTab.value ?: return
         val clamped = percent.coerceIn(70, 200)
         updateTab(tab.id) { it.copy(zoomPercent = clamped) }
-        tabPool.getExisting(tab.id)?.let { wv ->
-            wv.settings.textZoom = clamped
-        }
+        tabPool.setZoomPercent(clamped)
         persistNormalTabsAsync()
     }
 
@@ -736,36 +739,33 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun updateFindQuery(query: String) {
+        lastFindQuery = query
         val tab = activeTab.value ?: return
-        val wv = tabPool.getExisting(tab.id) ?: return
-        wv.setFindListener { activeOrdinal, total, _ ->
-            val current = if (total > 0) activeOrdinal + 1 else 0
+        tabPool.findInPage(tab.id, query, forward = true) { current, total ->
             _findMatchesInfo.value = current to total
-        }
-        if (query.isEmpty()) {
-            wv.clearMatches()
-            _findMatchesInfo.value = 0 to 0
-        } else {
-            wv.findAllAsync(query)
         }
     }
 
     fun findNext(forward: Boolean) {
         val tab = activeTab.value ?: return
-        tabPool.getExisting(tab.id)?.findNext(forward)
+        tabPool.findInPage(tab.id, lastFindQuery, forward) { current, total ->
+            _findMatchesInfo.value = current to total
+        }
     }
 
     fun closeFindInPage() {
-        activeTab.value?.let { tabPool.getExisting(it.id)?.clearMatches() }
+        activeTab.value?.let { tabPool.clearFindMatches(it.id) }
         _findInPageActive.value = false
         _findMatchesInfo.value = 0 to 0
     }
 
     fun openReaderMode() {
         val tab = activeTab.value ?: return
-        val wv = tabPool.getExisting(tab.id) ?: return
+        val url = tab.url
+        if (url.isBlank()) return
         _activeSheet.value = BrowserSheet.None
-        ReaderModeScript.extractArticle(wv) { article ->
+        viewModelScope.launch {
+            val article = ReaderModeScript.extractArticle(url, tab.title)
             if (article == null) {
                 _snackbarMessages.tryEmit("Reader mode is unavailable for this page.")
             } else {
@@ -1189,8 +1189,8 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
     }
 
     fun deliverFileChooserResult(uris: Array<Uri>?) {
-        _pendingFileCallback.value?.first?.onReceiveValue(uris)
-        _pendingFileCallback.value = null
+        pendingFileChooserResult?.invoke(uris)
+        pendingFileChooserResult = null
     }
 
     fun setShowTabOverview(show: Boolean) { _showTabOverview.value = show }
@@ -1200,7 +1200,7 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         if (expanded) updateSuggestions("")
     }
 
-    // --- WebTabCallbacks ---
+    // --- GeckoTabCallbacks ---
 
     override fun onPageStarted(tabId: String, url: String) {
         updateTab(tabId) {
@@ -1215,15 +1215,15 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
-    override fun onPageFinished(tabId: String, url: String, canGoBack: Boolean, canGoForward: Boolean) {
+    override fun onPageFinished(tabId: String, url: String) {
         val tab = _tabs.value.find { it.id == tabId }
         updateTab(tabId) {
             it.copy(
                 url = url,
                 isLoading = false,
                 progress = 100,
-                canGoBack = canGoBack,
-                canGoForward = canGoForward
+                canGoBack = tabPool.canGoBack(tabId),
+                canGoForward = tabPool.canGoForward(tabId)
             )
         }
         if (tab != null && !tab.isIncognito && url.startsWith("http") && url != lastRecordedHistoryUrl) {
@@ -1284,71 +1284,92 @@ class BrowserViewModel(application: Application) : AndroidViewModel(application)
         _pendingExternalIntent.value = prompt
     }
 
-    override fun onShowCustomView(view: View, callback: WebChromeClient.CustomViewCallback) {
-        customViewCallback = callback
-        _fullscreenVideoView.value = view
+    override fun onDownloadPrompt(prompt: PendingDownloadPrompt) {
+        _pendingDownload.value = prompt
     }
 
-    override fun onHideCustomView() {
-        customViewCallback?.onCustomViewHidden()
-        customViewCallback = null
-        _fullscreenVideoView.value = null
+    override fun onFullScreenChanged(view: View?, active: Boolean) {
+        _fullscreenVideoView.value = if (active) view else null
     }
 
-    override fun onShowFileChooser(
-        filePathCallback: ValueCallback<Array<Uri>>,
-        fileChooserParams: WebChromeClient.FileChooserParams
-    ): Boolean {
-        _pendingFileCallback.value?.first?.onReceiveValue(null)
-        _pendingFileCallback.value = filePathCallback to fileChooserParams
-        pendingFileChooserTrigger.tryEmit(fileChooserParams)
-        return true
+    override fun onCanGoBackChanged(tabId: String, canGoBack: Boolean) {
+        updateTab(tabId) { it.copy(canGoBack = canGoBack) }
     }
 
-    override fun onSitePermissionRequest(origin: String, request: PermissionRequest) {
+    override fun onCanGoForwardChanged(tabId: String, canGoForward: Boolean) {
+        updateTab(tabId) { it.copy(canGoForward = canGoForward) }
+    }
+
+    override fun onOpenNewTabRequested(url: String, privateMode: Boolean) {
+        val id = createNewTab(isIncognito = privateMode, switchToIt = true)
+        loadUrlInTab(id, url)
+    }
+
+    override fun onAndroidPermissionsRequest(permissions: Array<String>, onResult: (Boolean) -> Unit) {
+        val requester = androidPermissionRequester
+        if (requester == null) {
+            onResult(false)
+            return
+        }
+        requester(permissions, onResult)
+    }
+
+    override fun onContentPermissionRequest(
+        tabId: String,
+        origin: String,
+        resources: List<String>,
+        onResult: (Boolean) -> Unit
+    ) {
         viewModelScope.launch {
             val stored = withContext(Dispatchers.IO) { db.sitePermissionDao().getByOrigin(origin) }
-            val resources = request.resources.toList()
-            val allAllowed = stored != null && resources.all { res ->
+            val statusFor = { res: String ->
                 when (res) {
-                    PermissionRequest.RESOURCE_VIDEO_CAPTURE -> stored.camera == PermissionStatus.ALLOW.name
-                    PermissionRequest.RESOURCE_AUDIO_CAPTURE -> stored.microphone == PermissionStatus.ALLOW.name
-                    PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> stored.protectedMedia == PermissionStatus.ALLOW.name
-                    else -> false
+                    "location" -> stored?.location
+                    "camera" -> stored?.camera
+                    "microphone" -> stored?.microphone
+                    "notifications" -> stored?.protectedMedia
+                    else -> null
                 }
             }
-            val anyDenied = stored != null && resources.any { res ->
-                when (res) {
-                    PermissionRequest.RESOURCE_VIDEO_CAPTURE -> stored.camera == PermissionStatus.DENY.name
-                    PermissionRequest.RESOURCE_AUDIO_CAPTURE -> stored.microphone == PermissionStatus.DENY.name
-                    PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> stored.protectedMedia == PermissionStatus.DENY.name
-                    else -> false
-                }
-            }
+            val allAllowed = stored != null && resources.all { statusFor(it) == PermissionStatus.ALLOW.name }
+            val anyDenied = stored != null && resources.any { statusFor(it) == PermissionStatus.DENY.name }
             when {
-                allAllowed -> request.grant(request.resources)
-                anyDenied -> request.deny()
+                allAllowed -> onResult(true)
+                anyDenied -> onResult(false)
                 else -> _pendingSitePermission.value = PendingSitePermissionDialog(
                     origin = origin,
-                    isGeolocation = false,
-                    permissionRequest = request,
-                    requestedResources = resources
+                    isGeolocation = resources == listOf("location"),
+                    requestedResources = resources,
+                    onResult = onResult
                 )
             }
         }
     }
 
-    override fun onGeolocationRequest(origin: String, callback: GeolocationPermissions.Callback) {
-        viewModelScope.launch {
-            val stored = withContext(Dispatchers.IO) { db.sitePermissionDao().getByOrigin(origin) }
-            when (stored?.location) {
-                PermissionStatus.ALLOW.name -> callback.invoke(origin, true, false)
-                PermissionStatus.DENY.name -> callback.invoke(origin, false, false)
-                else -> _pendingSitePermission.value = PendingSitePermissionDialog(
-                    origin = origin,
-                    isGeolocation = true,
-                    geoCallback = callback
-                )
+    override fun onFileChooserRequest(acceptTypes: Array<String>, onResult: (Array<Uri>?) -> Unit) {
+        pendingFileChooserResult?.invoke(null)
+        pendingFileChooserResult = onResult
+        pendingFileChooserTrigger.tryEmit(acceptTypes)
+    }
+
+    fun resolveSitePermissionDialog(allow: Boolean, remember: Boolean) {
+        val pending = _pendingSitePermission.value ?: return
+        _pendingSitePermission.value = null
+        pending.onResult?.invoke(allow)
+        if (remember) {
+            updateStoredSitePermission(pending.origin) { current ->
+                var next = current
+                for (res in pending.requestedResources) {
+                    val status = if (allow) PermissionStatus.ALLOW.name else PermissionStatus.DENY.name
+                    next = when (res) {
+                        "location" -> next.copy(location = status)
+                        "camera" -> next.copy(camera = status)
+                        "microphone" -> next.copy(microphone = status)
+                        "notifications" -> next.copy(protectedMedia = status)
+                        else -> next
+                    }
+                }
+                next
             }
         }
     }

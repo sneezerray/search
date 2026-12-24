@@ -1,5 +1,5 @@
 # Search Browser - Curated Balanced Ad Blocklist
-# Maintained domain rules for WebView request interception
+# Maintained domain rules for GeckoView navigation filtering
 doubleclick.net
 googlesyndication.com
 googleadservices.com

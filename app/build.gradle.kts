@@ -79,7 +79,16 @@ dependencies {
     debugImplementation(libs.androidx.compose.ui.tooling)
 
     implementation(libs.google.material)
-    implementation(libs.androidx.webkit)
+    implementation(libs.geckoview)
+
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "x86_64")
+            isUniversalApk = true
+        }
+    }
 
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)

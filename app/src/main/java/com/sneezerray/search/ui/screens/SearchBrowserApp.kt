@@ -1,8 +1,6 @@
 package com.sneezerray.search.ui.screens
 
 import android.view.ViewGroup
-import android.webkit.PermissionRequest
-import android.webkit.WebView
 import android.widget.FrameLayout
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
@@ -38,6 +36,7 @@ import com.sneezerray.search.ui.BrowserViewModel
 import com.sneezerray.search.ui.theme.SearchBrowserTheme
 import com.sneezerray.search.ui.theme.isDarkTheme
 import com.sneezerray.search.updates.UpdateUiState
+import org.mozilla.geckoview.GeckoView
 
 @Composable
 fun SearchBrowserApp(
@@ -51,7 +50,6 @@ fun SearchBrowserApp(
     onPickWallpaperPhoto: () -> Unit,
     onExportEncryptedBackup: (passphrase: String) -> Unit,
     onImportEncryptedBackup: (passphrase: String) -> Unit,
-    onRequestAndroidPermissions: (permissions: Array<String>, onGranted: (Boolean) -> Unit) -> Unit
 ) {
     val settings by viewModel.settings.collectAsState()
     val tabs by viewModel.tabs.collectAsState()
@@ -156,7 +154,7 @@ fun SearchBrowserApp(
             Box(
                 modifier = Modifier.fillMaxSize()
             ) {
-                // Main Content Layer: Homepage or WebView
+                // Main Content Layer: Homepage or GeckoView
                 if (currentTab.isHomePage) {
                     HomepageScreen(
                         isIncognito = currentTab.isIncognito,
@@ -202,11 +200,11 @@ fun SearchBrowserApp(
                                 }
                             },
                             update = { container ->
-                                val wv: WebView = viewModel.getOrCreateWebViewForTab(currentTab, isDark)
-                                if (container.childCount != 1 || container.getChildAt(0) !== wv) {
+                                val geckoView: GeckoView = viewModel.getOrCreateGeckoViewForTab(currentTab, isDark)
+                                if (container.childCount != 1 || container.getChildAt(0) !== geckoView) {
                                     container.removeAllViews()
-                                    (wv.parent as? ViewGroup)?.removeView(wv)
-                                    container.addView(wv)
+                                    (geckoView.parent as? ViewGroup)?.removeView(geckoView)
+                                    container.addView(geckoView)
                                 }
                             },
                             modifier = Modifier.fillMaxSize()
@@ -471,18 +469,15 @@ fun SearchBrowserApp(
         pendingSitePermission?.let { perm ->
             var rememberChoice by remember(perm) { mutableStateOf(true) }
             val readableLabel = remember(perm) {
-                if (perm.isGeolocation) {
-                    "your location"
-                } else {
-                    perm.requestedResources.joinToString(", ") { res ->
-                        when (res) {
-                            PermissionRequest.RESOURCE_VIDEO_CAPTURE -> "Camera"
-                            PermissionRequest.RESOURCE_AUDIO_CAPTURE -> "Microphone"
-                            PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> "Protected Media"
-                            else -> "Device Resource"
-                        }
+                perm.requestedResources.joinToString(", ") { res ->
+                    when (res) {
+                        "location" -> "Location"
+                        "camera" -> "Camera"
+                        "microphone" -> "Microphone"
+                        "notifications" -> "Notifications"
+                        else -> "Protected Media"
                     }
-                }
+                }.ifBlank { "your location" }
             }
 
             AlertDialog(
@@ -501,27 +496,7 @@ fun SearchBrowserApp(
                 confirmButton = {
                     TextButton(
                         onClick = {
-                            val androidPerms = buildList {
-                                if (perm.isGeolocation) {
-                                    add(android.Manifest.permission.ACCESS_FINE_LOCATION)
-                                    add(android.Manifest.permission.ACCESS_COARSE_LOCATION)
-                                } else {
-                                    if (PermissionRequest.RESOURCE_VIDEO_CAPTURE in perm.requestedResources) {
-                                        add(android.Manifest.permission.CAMERA)
-                                    }
-                                    if (PermissionRequest.RESOURCE_AUDIO_CAPTURE in perm.requestedResources) {
-                                        add(android.Manifest.permission.RECORD_AUDIO)
-                                    }
-                                }
-                            }.toTypedArray()
-
-                            if (androidPerms.isEmpty()) {
-                                viewModel.resolveSitePermissionDialog(allow = true, remember = rememberChoice)
-                            } else {
-                                onRequestAndroidPermissions(androidPerms) { granted ->
-                                    viewModel.resolveSitePermissionDialog(allow = granted, remember = rememberChoice)
-                                }
-                            }
+                            viewModel.resolveSitePermissionDialog(allow = true, remember = rememberChoice)
                         }
                     ) { Text("Allow") }
                 },

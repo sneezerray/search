@@ -255,7 +255,7 @@ fun SiteShieldSheet(
                     Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                         Text(
-                            text = "WebView request interception blocks third-party hosts. First-party inline scripts cannot be guaranteed to be blocked.",
+                            text = "GeckoView navigation filtering blocks third-party ad, tracker, and custom-pattern hosts. First-party inline scripts are not blocked.",
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -351,7 +351,7 @@ fun ExtensionsSheet(
         ) {
             SheetHeader(
                 title = "Extensions",
-                subtitle = "UserScripts running in WebView",
+                subtitle = "Local UserScripts",
                 icon = Icons.Rounded.Extension,
                 onClose = onDismiss
             )
@@ -360,7 +360,7 @@ fun ExtensionsSheet(
                 Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Icon(Icons.Rounded.Info, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
                     Text(
-                        text = "Chrome Web Store extensions and chrome.* APIs are not supported by Android WebView. Search uses a UserScript engine with @match and @run-at.",
+                        text = "Search has no browser extension marketplace. Chrome Web Store extensions and chrome.* APIs are not supported. Local UserScript definitions use @match and @run-at metadata.",
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -714,7 +714,7 @@ fun SettingsSheet(
                         }
                     }
                 }
-                InfoNote("Permissions are requested by WebView only when a page asks. You can reset them at any time.")
+                InfoNote("Permissions are requested by GeckoView only when a page asks. You can reset them at any time.")
             }
 
             SettingsDestination.UPDATES -> SettingsSubPage(
@@ -783,7 +783,7 @@ fun SettingsSheet(
                     title = "Terms of Service",
                     subtitle = "Guidelines for using this browser"
                 ) { destination = SettingsDestination.TERMS }
-                InfoNote("Built with Android WebView. No analytics, no account, no hidden telemetry.")
+                InfoNote("Built with Mozilla GeckoView. No analytics, no account, no hidden telemetry.")
             }
 
             SettingsDestination.PRIVACY_POLICY -> LegalSubPage(
@@ -940,10 +940,10 @@ private val legalPrivacySections = listOf(
 
 private val legalTermsSections = listOf(
     LegalSection("Use of the browser", "This application is provided as-is for general web browsing. You are responsible for the websites you visit and the content you download."),
-    LegalSection("Extensions and scripts", "UserScripts execute page code and may change how sites behave. Install only scripts from sources you trust. WebView cannot support Chrome Web Store extensions or chrome.* APIs."),
+    LegalSection("Extensions and scripts", "UserScript definitions describe page scripts and may change how sites behave. GeckoView does not support Chrome Web Store extensions or chrome.* APIs."),
     LegalSection("Downloads and external apps", "Files are downloaded through Android's DownloadManager. Links that open other apps require your confirmation first."),
     LegalSection("Privacy and sync", "Your browsing data stays on your device unless you explicitly export an encrypted backup or configure your own WebDAV server. You control your passphrase."),
-    LegalSection("Availability", "Features depend on Android WebView capabilities and device permissions. Some sites may not render or behave as they do in desktop browsers."),
+    LegalSection("Availability", "Features depend on Mozilla GeckoView capabilities and device permissions. Some sites may not render or behave as they do in desktop browsers."),
     LegalSection("Developer", "Developed by Sneezer Ray. © 2026 Sneezer Ray. All rights reserved.")
 )
 

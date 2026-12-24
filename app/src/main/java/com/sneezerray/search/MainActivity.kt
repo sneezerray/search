@@ -124,12 +124,15 @@ class MainActivity : ComponentActivity() {
         )
 
         lifecycleScope.launch {
-            viewModel.pendingFileChooserTrigger.collect { params ->
-                val intent = runCatching { params.createIntent() }.getOrElse {
-                    Intent(Intent.ACTION_GET_CONTENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "*/*"
+            viewModel.pendingFileChooserTrigger.collect { acceptTypes ->
+                val primaryType = acceptTypes.firstOrNull()?.takeIf { it.contains('/') } ?: "*/*"
+                val intent = Intent(Intent.ACTION_GET_CONTENT).apply {
+                    addCategory(Intent.CATEGORY_OPENABLE)
+                    type = primaryType
+                    if (acceptTypes.size > 1) {
+                        putExtra(Intent.EXTRA_MIME_TYPES, acceptTypes)
                     }
+                    addCategory(Intent.CATEGORY_OPENABLE)
                 }
                 runCatching { fileChooserLauncher.launch(intent) }
                     .onFailure { viewModel.deliverFileChooserResult(null) }
@@ -164,6 +167,18 @@ class MainActivity : ComponentActivity() {
         val voiceAvailable = isVoiceSearchSupported()
         val pipSupported = packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
 
+        viewModel.androidPermissionRequester = { perms, callback ->
+            val missing = perms.filter {
+                ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+            }
+            if (missing.isEmpty()) {
+                callback(true)
+            } else {
+                pendingPermissionCallback = callback
+                runtimePermissionLauncher.launch(missing.toTypedArray())
+            }
+        }
+
         setContent {
             SearchBrowserApp(
                 viewModel = viewModel,
@@ -182,17 +197,6 @@ class MainActivity : ComponentActivity() {
                     pendingBackupPassphrase = phrase
                     importBackupLauncher.launch(arrayOf("application/json", "*/*"))
                 },
-                onRequestAndroidPermissions = { perms, callback ->
-                    val missing = perms.filter {
-                        ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
-                    }
-                    if (missing.isEmpty()) {
-                        callback(true)
-                    } else {
-                        pendingPermissionCallback = callback
-                        runtimePermissionLauncher.launch(missing.toTypedArray())
-                    }
-                }
             )
         }
     }

@@ -9,7 +9,6 @@ import android.media.AudioAttributes
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
-import android.webkit.CookieManager
 import androidx.core.content.FileProvider
 import com.sneezerray.search.R
 import com.sneezerray.search.data.local.DownloadDao
@@ -66,12 +65,6 @@ class DownloadCoordinator(
                     setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
                     setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, safeName)
                     addRequestHeader("User-Agent", prompt.userAgent)
-                    if (!isIncognito) {
-                        val cookies = CookieManager.getInstance().getCookie(safeUrl)
-                        if (!cookies.isNullOrBlank()) {
-                            addRequestHeader("Cookie", cookies)
-                        }
-                    }
                 }
 
                 val downloadId = dm.enqueue(request)
