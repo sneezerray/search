@@ -6,8 +6,10 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
@@ -20,6 +22,23 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.browserDataStore: DataStore<Preferences> by preferencesDataStore(name = "search_settings")
+
+const val LEGAL_DOCUMENT_VERSION = 3
+
+/** Parent-reviewable, allowlist-only starter sites for Kids Mode (ages 9-12). */
+object KidsDefaultSites {
+    const val PBS_KIDS = "pbskids.org"
+    const val YOUTUBE_KIDS = "youtubekids.com"
+    const val KHAN_ACADEMY_KIDS = "learn.khanacademy.org"
+    const val SCRATCH = "scratch.mit.edu"
+
+    val DEFAULT_ALLOWLIST: Set<String> = setOf(
+        PBS_KIDS,
+        YOUTUBE_KIDS,
+        KHAN_ACADEMY_KIDS,
+        SCRATCH
+    )
+}
 
 data class BrowserSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -36,7 +55,27 @@ data class BrowserSettings(
     val onboardingCompleted: Boolean = false,
     val totalAdsBlocked: Long = 0L,
     val totalTrackersBlocked: Long = 0L,
-    val lastSyncTimestamp: Long = 0L
+    val lastSyncTimestamp: Long = 0L,
+    // Legal acceptance
+    val termsAccepted: Boolean = false,
+    val privacyAccepted: Boolean = false,
+    val legalAcceptedVersion: Int = 0,
+    val legalAcceptedAt: Long = 0L,
+    // Kids Mode (ages 9-12, allowlist-only)
+    val kidsModeEnabled: Boolean = false,
+    val kidsAllowlist: Set<String> = KidsDefaultSites.DEFAULT_ALLOWLIST,
+    // Daily reminder (opt-in, around 6 PM)
+    val dailyReminderEnabled: Boolean = false,
+    val dailyReminderHour: Int = 18,
+    val dailyReminderLastEpochDay: Long = -1L,
+    // Weather (opt-in, coarse location only after opt-in)
+    val weatherEnabled: Boolean = false,
+    val weatherUseCelsius: Boolean = true,
+    // Personalization and offers
+    val localPersonalizationEnabled: Boolean = true,
+    val launchCount: Int = 0,
+    val defaultBrowserOffered: Boolean = false,
+    val adaptiveProgressColorEnabled: Boolean = true
 )
 
 data class WebDavConfig(
@@ -69,6 +108,21 @@ class SettingsRepository(private val context: Context) {
         val LAST_SYNC_TIMESTAMP = longPreferencesKey("last_sync_timestamp")
         val LAST_UPDATE_CHECK_TIMESTAMP = longPreferencesKey("last_update_check_timestamp")
         val SEEN_UPDATE_TAG = stringPreferencesKey("seen_update_tag")
+        val TERMS_ACCEPTED = booleanPreferencesKey("terms_accepted")
+        val PRIVACY_ACCEPTED = booleanPreferencesKey("privacy_accepted")
+        val LEGAL_ACCEPTED_VERSION = intPreferencesKey("legal_accepted_version")
+        val LEGAL_ACCEPTED_AT = longPreferencesKey("legal_accepted_at")
+        val KIDS_MODE_ENABLED = booleanPreferencesKey("kids_mode_enabled")
+        val KIDS_ALLOWLIST = stringSetPreferencesKey("kids_allowlist")
+        val DAILY_REMINDER_ENABLED = booleanPreferencesKey("daily_reminder_enabled")
+        val DAILY_REMINDER_HOUR = intPreferencesKey("daily_reminder_hour")
+        val DAILY_REMINDER_LAST_EPOCH_DAY = longPreferencesKey("daily_reminder_last_epoch_day")
+        val WEATHER_ENABLED = booleanPreferencesKey("weather_enabled")
+        val WEATHER_USE_CELSIUS = booleanPreferencesKey("weather_use_celsius")
+        val LOCAL_PERSONALIZATION = booleanPreferencesKey("local_personalization")
+        val LAUNCH_COUNT = intPreferencesKey("launch_count")
+        val DEFAULT_BROWSER_OFFERED = booleanPreferencesKey("default_browser_offered")
+        val ADAPTIVE_PROGRESS_COLOR = booleanPreferencesKey("adaptive_progress_color")
     }
 
     private val encryptedPrefs: SharedPreferences by lazy {
@@ -104,7 +158,23 @@ class SettingsRepository(private val context: Context) {
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             totalAdsBlocked = prefs[Keys.TOTAL_ADS_BLOCKED] ?: 0L,
             totalTrackersBlocked = prefs[Keys.TOTAL_TRACKERS_BLOCKED] ?: 0L,
-            lastSyncTimestamp = prefs[Keys.LAST_SYNC_TIMESTAMP] ?: 0L
+            lastSyncTimestamp = prefs[Keys.LAST_SYNC_TIMESTAMP] ?: 0L,
+            termsAccepted = prefs[Keys.TERMS_ACCEPTED] ?: false,
+            privacyAccepted = prefs[Keys.PRIVACY_ACCEPTED] ?: false,
+            legalAcceptedVersion = prefs[Keys.LEGAL_ACCEPTED_VERSION] ?: 0,
+            legalAcceptedAt = prefs[Keys.LEGAL_ACCEPTED_AT] ?: 0L,
+            kidsModeEnabled = prefs[Keys.KIDS_MODE_ENABLED] ?: false,
+            kidsAllowlist = prefs[Keys.KIDS_ALLOWLIST]?.takeUnless { it.isEmpty() }
+                ?: KidsDefaultSites.DEFAULT_ALLOWLIST,
+            dailyReminderEnabled = prefs[Keys.DAILY_REMINDER_ENABLED] ?: false,
+            dailyReminderHour = prefs[Keys.DAILY_REMINDER_HOUR] ?: 18,
+            dailyReminderLastEpochDay = prefs[Keys.DAILY_REMINDER_LAST_EPOCH_DAY] ?: -1L,
+            weatherEnabled = prefs[Keys.WEATHER_ENABLED] ?: false,
+            weatherUseCelsius = prefs[Keys.WEATHER_USE_CELSIUS] ?: true,
+            localPersonalizationEnabled = prefs[Keys.LOCAL_PERSONALIZATION] ?: true,
+            launchCount = prefs[Keys.LAUNCH_COUNT] ?: 0,
+            defaultBrowserOffered = prefs[Keys.DEFAULT_BROWSER_OFFERED] ?: false,
+            adaptiveProgressColorEnabled = prefs[Keys.ADAPTIVE_PROGRESS_COLOR] ?: true
         )
     }
 
@@ -192,6 +262,71 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun markUpdateSeen(tag: String) {
         context.browserDataStore.edit { it[Keys.SEEN_UPDATE_TAG] = tag }
+    }
+
+    suspend fun setLegalAcceptance(terms: Boolean, privacy: Boolean) {
+        val now = System.currentTimeMillis()
+        context.browserDataStore.edit {
+            it[Keys.TERMS_ACCEPTED] = terms
+            it[Keys.PRIVACY_ACCEPTED] = privacy
+            if (terms && privacy) {
+                it[Keys.LEGAL_ACCEPTED_VERSION] = LEGAL_DOCUMENT_VERSION
+                it[Keys.LEGAL_ACCEPTED_AT] = now
+            }
+        }
+    }
+
+    suspend fun setKidsModeEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.KIDS_MODE_ENABLED] = enabled }
+    }
+
+    suspend fun setKidsAllowlist(domains: Set<String>) {
+        context.browserDataStore.edit {
+            it[Keys.KIDS_ALLOWLIST] = domains.map { d -> d.trim().lowercase() }
+                .filter { d -> d.isNotBlank() && !d.contains("://") && !d.contains("/") }
+                .toSet()
+        }
+    }
+
+    suspend fun setDailyReminderEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.DAILY_REMINDER_ENABLED] = enabled }
+    }
+
+    suspend fun setDailyReminderHour(hour: Int) {
+        context.browserDataStore.edit { it[Keys.DAILY_REMINDER_HOUR] = hour.coerceIn(6, 22) }
+    }
+
+    suspend fun markDailyReminderFired(epochDay: Long) {
+        context.browserDataStore.edit { it[Keys.DAILY_REMINDER_LAST_EPOCH_DAY] = epochDay }
+    }
+
+    suspend fun setWeatherEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.WEATHER_ENABLED] = enabled }
+    }
+
+    suspend fun setWeatherUseCelsius(useCelsius: Boolean) {
+        context.browserDataStore.edit { it[Keys.WEATHER_USE_CELSIUS] = useCelsius }
+    }
+
+    suspend fun setLocalPersonalizationEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.LOCAL_PERSONALIZATION] = enabled }
+    }
+
+    suspend fun incrementLaunchCount(): Int {
+        var next = 0
+        context.browserDataStore.edit { prefs ->
+            next = (prefs[Keys.LAUNCH_COUNT] ?: 0) + 1
+            prefs[Keys.LAUNCH_COUNT] = next
+        }
+        return next
+    }
+
+    suspend fun markDefaultBrowserOffered() {
+        context.browserDataStore.edit { it[Keys.DEFAULT_BROWSER_OFFERED] = true }
+    }
+
+    suspend fun setAdaptiveProgressColorEnabled(enabled: Boolean) {
+        context.browserDataStore.edit { it[Keys.ADAPTIVE_PROGRESS_COLOR] = enabled }
     }
 
     fun getWebDavConfig(): WebDavConfig {

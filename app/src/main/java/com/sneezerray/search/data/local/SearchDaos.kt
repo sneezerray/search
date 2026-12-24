@@ -201,12 +201,62 @@ interface DownloadDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(record: DownloadRecordEntity)
 
+    @Query("SELECT * FROM download_records WHERE id = :id LIMIT 1")
+    suspend fun getById(id: String): DownloadRecordEntity?
+
     @Query("UPDATE download_records SET status = :status, localUri = :localUri, totalBytes = CASE WHEN :totalBytes > 0 THEN :totalBytes ELSE totalBytes END WHERE systemDownloadId = :systemId")
     suspend fun updateBySystemId(systemId: Long, status: String, localUri: String?, totalBytes: Long)
+
+    @Query("UPDATE download_records SET status = :status, bytesDownloaded = :bytesDownloaded, totalBytes = :totalBytes, etag = :etag, acceptRanges = :acceptRanges, errorMessage = :errorMessage, speedBytesPerSec = :speedBytesPerSec, etaSeconds = :etaSeconds, localUri = :localUri WHERE id = :id")
+    suspend fun updateTransferState(
+        id: String,
+        status: String,
+        bytesDownloaded: Long,
+        totalBytes: Long,
+        etag: String?,
+        acceptRanges: Boolean,
+        errorMessage: String?,
+        speedBytesPerSec: Long,
+        etaSeconds: Long,
+        localUri: String?
+    )
+
+    @Query("UPDATE download_records SET status = :status, errorMessage = :errorMessage WHERE id = :id")
+    suspend fun updateStatus(id: String, status: String, errorMessage: String? = null)
 
     @Query("DELETE FROM download_records WHERE id = :id")
     suspend fun deleteById(id: String)
 
     @Query("DELETE FROM download_records")
     suspend fun clearAll()
+}
+
+@Dao
+interface WeatherDao {
+    @Query("SELECT * FROM weather_cache WHERE id = 1")
+    fun observeWeather(): Flow<WeatherCacheEntity?>
+
+    @Query("SELECT * FROM weather_cache WHERE id = 1")
+    suspend fun getWeatherOnce(): WeatherCacheEntity?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(weather: WeatherCacheEntity)
+
+    @Query("DELETE FROM weather_cache")
+    suspend fun clear()
+}
+
+@Dao
+interface DiscoverCacheDao {
+    @Query("SELECT * FROM discover_cache ORDER BY cachedAt DESC LIMIT 20")
+    fun observeArticles(): Flow<List<DiscoverCacheEntity>>
+
+    @Query("SELECT * FROM discover_cache ORDER BY cachedAt DESC LIMIT 20")
+    suspend fun getArticlesOnce(): List<DiscoverCacheEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertAll(articles: List<DiscoverCacheEntity>)
+
+    @Query("DELETE FROM discover_cache")
+    suspend fun clear()
 }

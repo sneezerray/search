@@ -87,5 +87,6 @@ printf 'versionCode: %s\nversionName: %s\n' "$version_code" "$version_name" > "$
 
 (
   cd "$dist_dir"
+  ls -lh Search-*-debug.apk
   sha256sum Search-*-debug.apk > checksums.txt
 )

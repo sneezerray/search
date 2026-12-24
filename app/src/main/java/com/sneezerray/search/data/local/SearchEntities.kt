@@ -112,5 +112,37 @@ data class DownloadRecordEntity(
     val totalBytes: Long,
     val status: String,
     val localUri: String? = null,
-    val createdAt: Long = System.currentTimeMillis()
+    val createdAt: Long = System.currentTimeMillis(),
+    val bytesDownloaded: Long = 0L,
+    val etag: String? = null,
+    val acceptRanges: Boolean = false,
+    val errorMessage: String? = null,
+    val speedBytesPerSec: Long = 0L,
+    val etaSeconds: Long = -1L
+) {
+    val isActive: Boolean
+        get() = status == "PENDING" || status == "RUNNING" || status == "PAUSED"
+}
+
+@Entity(tableName = "weather_cache")
+data class WeatherCacheEntity(
+    @PrimaryKey val id: Int = 1,
+    val temperatureC: Float,
+    val apparentTemperatureC: Float,
+    val humidityPercent: Int,
+    val weatherCode: Int,
+    val placeLabel: String,
+    val updatedAt: Long = System.currentTimeMillis()
+)
+
+@Entity(tableName = "discover_cache")
+data class DiscoverCacheEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val source: String,
+    val url: String,
+    val summary: String,
+    val publishedAt: String,
+    val imageUrl: String? = null,
+    val cachedAt: Long = System.currentTimeMillis()
 )

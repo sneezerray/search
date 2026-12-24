@@ -70,7 +70,8 @@ data class TabUiState(
     val blockedDomains: List<String> = emptyList(),
     val sslFailure: SslFailureInfo? = null,
     val pageError: PageErrorInfo? = null,
-    val isHomePage: Boolean = true
+    val isHomePage: Boolean = true,
+    val themeColor: Int? = null
 )
 
 data class ClosedTabRecord(
@@ -87,7 +88,8 @@ data class DiscoverArticle(
     val source: String,
     val url: String,
     val summary: String,
-    val publishedAt: String
+    val publishedAt: String,
+    val imageUrl: String? = null
 )
 
 data class ReaderArticle(
@@ -117,4 +119,34 @@ data class PendingDownloadPrompt(
 data class PendingExternalIntent(
     val url: String,
     val appLabel: String
+)
+
+data class WeatherSnapshot(
+    val temperatureC: Float,
+    val apparentTemperatureC: Float,
+    val humidityPercent: Int,
+    val weatherCode: Int,
+    val placeLabel: String,
+    val updatedAt: Long = System.currentTimeMillis()
+) {
+    val conditionLabel: String
+        get() = when (weatherCode) {
+            0 -> "Clear sky"
+            1, 2 -> "Partly cloudy"
+            3 -> "Overcast"
+            45, 48 -> "Fog"
+            51, 53, 55, 56, 57 -> "Drizzle"
+            61, 63, 65, 66, 67 -> "Rain"
+            71, 73, 75, 77 -> "Snow"
+            80, 81, 82 -> "Showers"
+            95, 96, 99 -> "Thunderstorm"
+            else -> "Weather update"
+        }
+}
+
+data class KidsCuratedSite(
+    val label: String,
+    val domain: String,
+    val url: String,
+    val description: String
 )
