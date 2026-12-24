@@ -45,7 +45,7 @@ jobs:
         run: |
           ls -lh app/build/outputs/apk/debug/*.apk
           test -f app/build/outputs/apk/debug/app-universal-debug.apk
-          sha256sum app/build/outputs/apk/debug/*.apk | tee checksums.txt
+          (cd app/build/outputs/apk/debug && sha256sum *.apk) | tee checksums.txt
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

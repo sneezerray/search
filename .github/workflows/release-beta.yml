@@ -35,12 +35,19 @@ jobs:
           test -f dist/app-universal-debug.apk
           (cd dist && sha256sum -c checksums.txt)
 
+      - name: Prepare release notes with verified checksums
+        run: |
+          cp docs/BETA_RELEASE_NOTES.md release-notes.md
+          printf '\n## SHA-256 checksums\n\n```\n' >> release-notes.md
+          cat dist/checksums.txt >> release-notes.md
+          printf '```\n' >> release-notes.md
+
       - name: Create or update beta pre-release
         run: |
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --prerelease --target main --title "$TITLE" --notes-file docs/BETA_RELEASE_NOTES.md
+            gh release edit "$TAG" --prerelease --target main --title "$TITLE" --notes-file release-notes.md
             gh release upload "$TAG" dist/*.apk dist/checksums.txt --clobber
           else
-            gh release create "$TAG" --prerelease --target main --title "$TITLE" --notes-file docs/BETA_RELEASE_NOTES.md dist/*.apk dist/checksums.txt
+            gh release create "$TAG" --prerelease --target main --title "$TITLE" --notes-file release-notes.md dist/*.apk dist/checksums.txt
           fi
           gh release view "$TAG" --json tagName,name,isPrerelease,url,assets
