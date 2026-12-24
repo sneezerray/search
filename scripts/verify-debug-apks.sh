@@ -9,7 +9,6 @@ declare -A apk_names=(
   [arm64-v8a]="Search-arm64-v8a-debug.apk"
   [armeabi-v7a]="Search-armeabi-v7a-debug.apk"
   [x86_64]="Search-x86_64-debug.apk"
-  [universal]="Search-universal-debug.apk"
 )
 
 mkdir -p "$dist_dir"
@@ -79,12 +78,7 @@ for abi in $expected_abis; do
   cp "$input" "$output"
 done
 
-universal="$source_dir/app-universal-debug.apk"
-test -f "$universal"
-verify_apk "$universal" "$expected_abis" true
-cp "$universal" "$dist_dir/${apk_names[universal]}"
-
-badging="$(aapt dump badging "$universal")"
+badging="$(aapt dump badging "$dist_dir/${apk_names[arm64-v8a]}")"
 version_code="$(sed -n "s/^package:.*versionCode='\([^']*\)'.*/\1/p" <<<"$badging")"
 version_name="$(sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p" <<<"$badging")"
 test -n "$version_code"

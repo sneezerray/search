@@ -39,10 +39,10 @@ jobs:
           TAG="$GITHUB_REF_NAME"
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
           ls -lh dist/*.apk
-          test -f dist/Search-universal-debug.apk
           test -f dist/Search-arm64-v8a-debug.apk
           test -f dist/Search-armeabi-v7a-debug.apk
-          test "$(find dist -maxdepth 1 -name 'Search-*-debug.apk' | wc -l)" -eq 4
+          test -f dist/Search-x86_64-debug.apk
+          test "$(find dist -maxdepth 1 -name 'Search-*-debug.apk' | wc -l)" -eq 3
           test -f dist/version.txt
           (cd dist && sha256sum -c checksums.txt)
 

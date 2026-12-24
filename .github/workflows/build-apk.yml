@@ -92,13 +92,13 @@ jobs:
             dist-apk
           if [[ "${{ inputs.distribution_build }}" == "true" ]]; then
             version_name="$(
-              aapt dump badging dist-apk/Search-universal-debug.apk |
+              aapt dump badging dist-apk/Search-arm64-v8a-debug.apk |
                 sed -n "s/^package:.*versionName='\([^']*\)'.*/\1/p"
             )"
             test "$version_name" = "${GITHUB_REF_NAME#v}"
             test -n "$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' -print -quit)"
             debug_signer="$(
-              apksigner verify --print-certs dist-apk/Search-universal-debug.apk |
+              apksigner verify --print-certs dist-apk/Search-arm64-v8a-debug.apk |
                 sed -n 's/^Signer #1 certificate SHA-256 digest: //p'
             )"
             for apk in app/build/outputs/apk/release/*.apk; do

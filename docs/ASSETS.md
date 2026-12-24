@@ -4,7 +4,7 @@ This document lists every developer-supplied asset, where it was imported, and i
 
 ## UI reference images (developer-provided)
 
-Source folder: `/storage/ememuulated/0/Download/search assets` — copied verbatim into `search assets/`:
+Source folder: `/storage/emulated/0/Download/search assets` — copied verbatim into `search assets/`:
 
 | File | Purpose |
 | --- | --- |

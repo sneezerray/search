@@ -36,17 +36,17 @@ android {
         applicationId = "com.sneezerray.search"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "2.0.0-beta.2"
+        versionCode = 4
+        versionName = "2.0.0-beta.3"
 
-    splits {
-        abi {
-            isEnable = true
-            reset()
-            include("arm64-v8a", "armeabi-v7a", "x86_64")
-            isUniversalApk = true
+        splits {
+            abi {
+                isEnable = true
+                reset()
+                include("arm64-v8a", "armeabi-v7a", "x86_64")
+                isUniversalApk = false
+            }
         }
-    }
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -92,6 +92,10 @@ android {
     packaging {
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+        jniLibs {
+            // Compress native libraries in the APK to keep beta downloads small.
+            useLegacyPackaging = true
         }
     }
 }

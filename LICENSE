@@ -6,7 +6,7 @@ Search is proprietary freeware. The application source code is not
 released under an open-source license. All rights are reserved by the
 developer (Sneezer Ray).
 
-Third-party components (Jetpack Compose, Material Design 3, AndroidX
-libraries, Room, OkHttp, Security Crypto, Coil, the Android SDK
-platform, and the bundled browser engine libraries) remain governed by
-their respective licenses.
+Third-party components (Mozilla GeckoView, MPL 2.0; Jetpack Compose,
+Material Design 3, AndroidX libraries, Room, OkHttp, Security Crypto,
+Coil, and the Android SDK platform) remain governed by their respective
+licenses. See app/src/main/assets/legal/third_party_licenses.html.
