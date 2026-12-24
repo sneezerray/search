@@ -3,18 +3,21 @@
 **Developed by Sneezer Ray**  
 **Package ID:** `com.sneezerray.search`  
 **Compile SDK / Target SDK:** 36 (minSdk 26)  
-**Repository:** https://github.com/sneezerray/search
+**Browser engine:** Mozilla GeckoView (`org.mozilla.geckoview:geckoview`)  
+**Repository:** https://github.com/sneezerray/search  
+**License:** Proprietary freeware — NOT open source (see `LICENSE`)
 
-Search is a native Android web browser built in Kotlin with Jetpack Compose (Material Design 3) and Android's Chromium-based `WebView` engine. It combines Pixel-inspired visual polish with Safari-style floating bottom-bar ergonomics, privacy defaults, built-in ad/tracker blocking, modular UserScript extensions, and encrypted local/WebDAV sync.
+Search is a native Android browser built in Kotlin with Jetpack Compose (Material Design 3) and Mozilla GeckoView. It combines Safari/iOS-inspired dark glassmorphism with privacy defaults, local-first data storage, ad/tracker blocking, and encrypted local/WebDAV backup.
 
 ## Highlights
 
-- **Native WebView Engine:** Real webpage rendering, JavaScript controls, HTTPS-first navigation, strict SSL certificate validation (never bypassed), desktop site mode, page zoom, find in page, reader mode, fullscreen HTML5 video, and Picture-in-Picture.
-- **Google-Inspired Homepage:** Branded Search emblem, unified search/URL bar (Google default plus DuckDuckGo, Bing, Startpage, Brave), voice search (`RecognizerIntent`), customizable shortcuts, wallpaper customization, and an optional Discover news feed.
-- **Floating Bottom Address Bar:** Rounded capsule with Google-gradient loading progress, expandable omnibox, copy/paste/clear, search & history suggestions, back/forward, reload/stop, home, tab counter, and overflow menu.
-- **Tabs & Tab Groups:** Card-based tab overview, normal and incognito tabs, duplicate tab, restore closed tabs, color-coded tab groups, and session persistence.
-- **Privacy, Content Blocking & Sync:** Built-in ad/tracker host blocklists, custom rules, per-site allowlist and stats, per-origin Camera/Mic/Location permissions, granular Clear Browsing Data, AES-256-GCM encrypted local backup/restore, and optional HTTPS WebDAV sync.
+- **Mozilla GeckoView Engine:** Standalone Gecko-based rendering (not Android WebView), JavaScript controls, HTTPS-only mode, strict SSL certificate validation, desktop site mode, page zoom, media playback, and Picture-in-Picture.
+- **Aurora Glass Homepage:** Deep-navy and purple/blue/cyan aurora theme, branded Search emblem, unified search/URL bar (Google default plus DuckDuckGo, Bing, Startpage, Brave), voice search (`RecognizerIntent`), customizable shortcuts, wallpaper customization, and an optional Discover feed.
+- **Floating Bottom Address Bar:** Rounded capsule with gradient loading progress reflecting GeckoView page load progress, expandable omnibox, copy/paste/clear, search & history suggestions, back/forward, reload/stop, home, tab counter, and overflow menu.
+- **Tabs & Tab Groups:** Card-based tab overview, normal and incognito tabs with session isolation, duplicate tab, restore closed tabs, color-coded tab groups, and session persistence.
+- **Privacy & Content Blocking:** Built-in ad/tracker host blocklists, custom rules, per-site allowlist and stats, per-origin Camera/Mic/Location permissions, granular Clear Browsing Data, AES-256-GCM encrypted local backup/restore, and optional HTTPS WebDAV sync.
 - **In-App Updates:** Checks the GitHub releases API of this repository for signed APK updates with mandatory SHA-256 verification.
+- **Custom Notification Sound:** CC0-licensed "Nudge" chime on the download notification channel (attribution in `docs/ASSETS.md`).
 
 ## Project Structure
 
@@ -22,34 +25,27 @@ Search is a native Android web browser built in Kotlin with Jetpack Compose (Mat
 | --- | --- |
 | `app/` | Android application module (Kotlin/Compose sources, manifest, resources, assets, Room schema, unit tests) |
 | `gradle/` | Gradle wrapper and version catalog (`libs.versions.toml`) |
-| `docs/` | Project inspection, recovery notes, and asset inventory |
+| `docs/` | Inspection, recovery notes, asset inventory, and architecture documentation |
 | `search assets/` | Developer-supplied UI reference images, icon, and instruction files |
+| `.github/workflows/` | GitHub Actions CI for debug APK builds and release pipeline |
 | `BUILD.md` | Build instructions |
 | `FEATURES.md` | Feature and architecture documentation |
 | `PRIVACY_POLICY.md` | Privacy policy |
 
-## Quick Build
+## Building
+
+CI builds the debug APK and runs unit tests on every push to `main` via `.github/workflows/build-apk.yml`.
+
+Locally (requires JDK 17, Android SDK platform 36 and build-tools 36.0.0):
 
 ```bash
-./gradlew assembleDebug
+./gradlew assembleDebug testDebugUnitTest
 ```
 
-The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`.
+The debug APK is produced at `app/build/outputs/apk/debug/app-debug.apk`. Install on a connected device with `./gradlew installDebug`.
 
-Install on a connected device:
+See `docs/RECOVERY_NOTES.md` for recovery details and `docs/ASSETS.md` for developer asset imports and CC0 sound attribution.
 
-```bash
-./gradlew installDebug
-```
+## Releases
 
-Run unit tests:
-
-```bash
-./gradlew testDebugUnitTest
-```
-
-See `docs/RECOVERY_NOTES.md` for details on how this repository was reconstructed and what has not yet been verified.
-
-## Assets
-
-Developer-supplied UI reference images, the new app icon, and the specification documents are preserved in `search assets/` (see `docs/ASSETS.md` for the import map and attributions, including the CC0 notification chime).
+Beta builds are published as **pre-releases** tagged `v2.0.0-beta.1` with checksums and debug/ABI APKs attached by GitHub Actions. Beta releases are not stable production builds.
