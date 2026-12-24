@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Search</string>
+    <string name="brand_display_name">Search 🔎</string>
+    <string name="developer_credit">Developed by Sneezer Ray</string>
+    <string name="search_hint">Search or type URL</string>
+    <string name="download_channel_name">Browser Downloads</string>
+    <string name="download_channel_description">Notifications when files finish downloading in Search 🔎</string>
+</resources>

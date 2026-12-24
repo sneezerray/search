@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Lens glass subtle blue tint -->
+    <path android:pathData="M47,47 m-19,0 a19,19 0 1,0 38,0 a19,19 0 1,0 -38,0">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="64"
+                android:endY="64"
+                android:startX="30"
+                android:startY="30"
+                android:type="linear">
+                <item android:color="#FFEAF2FF" android:offset="0" />
+                <item android:color="#FFC6DCFF" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Glossy lens reflection arc -->
+    <path
+        android:fillColor="#99FFFFFF"
+        android:pathData="M34,42 C36,34 44,31 52,33 C45,35 39,39 36,46 Z" />
+
+    <!-- Handle with Blue-Green gradient -->
+    <path
+        android:pathData="M62.5,58.5 L77.5,73.5 C80.2,76.2 80.2,80.5 77.5,83.2 C74.8,85.9 70.5,85.9 67.8,83.2 L52.8,68.2 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="78"
+                android:endY="83"
+                android:startX="56"
+                android:startY="61"
+                android:type="linear">
+                <item android:color="#FF34A853" android:offset="0" />
+                <item android:color="#FF1A73E8" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Top-Left Ring Quadrant (Red) -->
+    <path
+        android:pathData="M47,23 C33.7,23 23,33.7 23,47 L30,47 C30,37.6 37.6,30 47,30 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="47"
+                android:endY="26"
+                android:startX="26"
+                android:startY="47"
+                android:type="linear">
+                <item android:color="#FFE53935" android:offset="0" />
+                <item android:color="#FFFB8C00" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Top-Right Ring Quadrant (Yellow) -->
+    <path
+        android:pathData="M47,23 L47,30 C56.4,30 64,37.6 64,47 L71,47 C71,33.7 60.3,23 47,23 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="68"
+                android:endY="47"
+                android:startX="47"
+                android:startY="26"
+                android:type="linear">
+                <item android:color="#FFFBBC05" android:offset="0" />
+                <item android:color="#FF9CCC65" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bottom-Right Ring Quadrant (Green) -->
+    <path
+        android:pathData="M64,47 C64,56.4 56.4,64 47,64 L47,71 C60.3,71 71,60.3 71,47 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="47"
+                android:endY="68"
+                android:startX="68"
+                android:startY="47"
+                android:type="linear">
+                <item android:color="#FF34A853" android:offset="0" />
+                <item android:color="#FF0F9D58" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Bottom-Left Ring Quadrant (Blue) -->
+    <path
+        android:pathData="M23,47 C23,60.3 33.7,71 47,71 L47,64 C37.6,64 30,56.4 30,47 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="47"
+                android:endY="68"
+                android:startX="26"
+                android:startY="47"
+                android:type="linear">
+                <item android:color="#FF4285F4" android:offset="0" />
+                <item android:color="#FF1A73E8" android:offset="1" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>

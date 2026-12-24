@@ -1,0 +1,47 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+out/
+.navigation/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+
+# Android build outputs & signing
+*.apk
+*.aab
+*.ap_
+*.dex
+*.class
+*.jks
+*.keystore
+*.pepk
+*.p12
+signing-config.properties
+
+# Kotlin / KSP / Room
+.kotlin/
+kspCaches/
+
+# Generated / logs / OS
+bin/
+gen/
+*.log
+*.hprof
+.DS_Store
+Thumbs.db
+
+# Local environment & secrets
+.env
+.env.*
+!.env.example

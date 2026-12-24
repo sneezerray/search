@@ -1,0 +1,223 @@
+package com.sneezerray.search.ui.screens
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudSync
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import com.sneezerray.search.ui.theme.SearchBrandColors
+
+private data class OnboardingPage(
+    val title: String,
+    val description: String,
+    val icon: ImageVector,
+    val accent: androidx.compose.ui.graphics.Brush,
+    val features: List<String>
+)
+
+private val onboardingPages = listOf(
+    OnboardingPage(
+        title = "A calmer way to browse",
+        description = "A fast address bar, beautiful new tab page and thoughtful details that keep the web close.",
+        icon = Icons.Rounded.Search,
+        accent = SearchBrandColors.SignatureBrush,
+        features = listOf("Search or type a URL", "Live suggestions", "Custom wallpapers")
+    ),
+    OnboardingPage(
+        title = "Privacy stays in your hands",
+        description = "Built-in blockers, HTTPS-first navigation, incognito tabs and clear site permissions.",
+        icon = Icons.Rounded.Shield,
+        accent = SearchBrandColors.CoolBrush,
+        features = listOf("Ad & tracker blocking", "Invalid certificates blocked", "Reset saved decisions")
+    ),
+    OnboardingPage(
+        title = "Your browser, everywhere",
+        description = "Bookmarks, history and tabs stay on your device. Encrypted backup and WebDAV sync are optional.",
+        icon = Icons.Rounded.CloudSync,
+        accent = SearchBrandColors.WarmBrush,
+        features = listOf("Encrypted exports", "Optional WebDAV sync", "Developed by Sneezer Ray")
+    )
+)
+
+@Composable
+fun OnboardingScreen(onFinish: () -> Unit) {
+    var pageIndex by remember { mutableIntStateOf(0) }
+    val page = onboardingPages[pageIndex]
+    val isLast = pageIndex == onboardingPages.lastIndex
+
+    BackHandler { onFinish() }
+
+    Box(modifier = Modifier.fillMaxSize()) {
+        AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), alpha = 0.8f)
+        AmbientGlow(
+            modifier = Modifier
+                .size(320.dp)
+                .align(Alignment.TopEnd),
+            color = SearchBrandColors.GoogleBlue,
+            alpha = 0.18f
+        )
+        AmbientGlow(
+            modifier = Modifier
+                .size(280.dp)
+                .align(Alignment.BottomStart),
+            color = SearchBrandColors.GoogleGreen,
+            alpha = 0.14f
+        )
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 22.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                TextButton(onClick = onFinish) { Text("Skip") }
+            }
+
+            Crossfade(targetState = pageIndex, label = "onboarding_page") { index ->
+                val current = onboardingPages[index]
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
+                    BrandMark(size = 104.dp, rounded = 30.dp, showGlow = true)
+                    GradientText(
+                        text = current.title,
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            textAlign = TextAlign.Center
+                        ),
+                        brush = current.accent,
+                        maxLines = 2
+                    )
+                    Text(
+                        text = current.description,
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.Center
+                    )
+                    Surface(
+                        shape = BrandShape.Card,
+                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
+                        shadowElevation = 2.dp,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(18.dp),
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            current.features.forEach { feature ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(30.dp)
+                                            .clip(CircleShape)
+                                            .background(current.accent),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        androidx.compose.material3.Icon(
+                                            imageVector = current.icon,
+                                            contentDescription = null,
+                                            tint = androidx.compose.ui.graphics.Color.White,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    }
+                                    Text(feature, style = MaterialTheme.typography.bodyMedium)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                onboardingPages.forEachIndexed { index, _ ->
+                    Box(
+                        modifier = Modifier
+                            .size(if (index == pageIndex) 24.dp else 8.dp, 8.dp)
+                            .clip(CircleShape)
+                            .conditionalBrushBackground(
+                                useBrush = index == pageIndex,
+                                brush = SearchBrandColors.SignatureBrush,
+                                color = MaterialTheme.colorScheme.outlineVariant
+                            )
+                    )
+                    if (index != onboardingPages.lastIndex) {
+                        Spacer(modifier = Modifier.width(7.dp))
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (!isLast) {
+                    TextButton(onClick = { pageIndex++ }) { Text("Next") }
+                }
+                GradientActionButton(
+                    text = if (isLast) "Get started" else "Continue",
+                    modifier = Modifier.weight(1f),
+                    onClick = {
+                        if (isLast) onFinish() else pageIndex++
+                    }
+                )
+            }
+            Text(
+                text = "© 2026 Sneezer Ray. All rights reserved.",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+}
