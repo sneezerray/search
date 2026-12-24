@@ -1,0 +1,36 @@
+name: Generate signing key (temporary)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate PKCS12 keystore and random credentials
+        run: |
+          set -euo pipefail
+          mkdir -p out
+          store_pass="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)"
+          key_pass="$(tr -dc 'A-Za-z0-9' </dev/urandom | head -c 32)"
+          alias_name="search-beta"
+          keytool -genkeypair -storetype PKCS12 -keystore out/search-beta.p12 \
+            -storepass "$store_pass" -keypass "$key_pass" -alias "$alias_name" \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Search Beta, OU=Search, O=Sneezer Ray, L=Unknown, ST=Unknown, C=US"
+          base64 -w0 out/search-beta.p12 > out/keystore.b64
+          printf '%s' "$store_pass" > out/store_password.txt
+          printf '%s' "$key_pass" > out/key_password.txt
+          printf '%s' "$alias_name" > out/key_alias.txt
+          keytool -list -keystore out/search-beta.p12 -storepass "$store_pass" -alias "$alias_name"
+
+      - name: Upload temporary key material
+        uses: actions/upload-artifact@v4
+        with:
+          name: search-new-signing-key
+          path: out/
+          retention-days: 1
+          include-hidden-files: false
