@@ -45,13 +45,13 @@ jobs:
         run: |
           ls -lh app/build/outputs/apk/debug/*.apk
           test -f app/build/outputs/apk/debug/app-universal-debug.apk
-          (cd app/build/outputs/apk/debug && sha256sum *.apk) | tee checksums.txt
+          mkdir -p dist-apk
+          cp app/build/outputs/apk/debug/*.apk dist-apk/
+          (cd dist-apk && sha256sum *.apk) | tee dist-apk/checksums.txt
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: search-debug-apk
-          path: |
-            app/build/outputs/apk/debug/*.apk
-            checksums.txt
+          path: dist-apk/
           if-no-files-found: error
