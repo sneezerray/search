@@ -256,13 +256,7 @@ fun HomepageScreen(
                                 actionLabel = "See all",
                                 onAction = onOpenHistory
                             )
-                            Card(
-                                shape = BrandShape.Card,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
-                                ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                            ) {
+                            Box(modifier = Modifier.fillMaxWidth().liquidGlass(BrandShape.Card, elevation = 6.dp)) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     recentSites.forEachIndexed { index, item ->
                                         RecentSiteRow(item = item, onClick = { onOpenUrl(item.url) })
@@ -374,8 +368,9 @@ private fun HomeHeader(
                 }
             }
             Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
+                shape = RoundedCornerShape(14.dp),
+                color = MaterialTheme.colorScheme.surface,
+                shadowElevation = 4.dp,
                 modifier = Modifier
                     .padding(horizontal = 2.dp)
                     .bouncyClickable(onClick = onOpenTabOverview)
@@ -383,7 +378,7 @@ private fun HomeHeader(
                 Box(
                     modifier = Modifier
                         .size(38.dp)
-                        .border(2.dp, SearchBrandColors.GoogleBlue, RoundedCornerShape(12.dp)),
+                        .border(2.dp, SearchBrandColors.GoogleBlue, RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -449,7 +444,7 @@ private fun HomeHero(
                 modifier = Modifier.padding(top = 6.dp, bottom = 22.dp)
             )
         } else {
-            BrandMark(size = 84.dp, rounded = 24.dp, showGlow = true)
+            BrandMark(size = 96.dp, rounded = 32.dp, showGlow = true)
             Spacer(modifier = Modifier.height(12.dp))
             GradientText(
                 text = "Search",
@@ -472,16 +467,13 @@ private fun HomeHero(
                 )
             )
         }
-        Surface(
-            shape = RoundedCornerShape(30.dp),
-            shadowElevation = 8.dp,
-            tonalElevation = 2.dp,
-            color = MaterialTheme.colorScheme.surface,
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(60.dp)
-                .border(1.5.dp, borderBrush, RoundedCornerShape(30.dp))
+                .height(62.dp)
                 .bouncyClickable(onClick = onSearchTap)
+                .liquidGlass(BrandShape.Pill, elevation = 12.dp)
+                .border(1.5.dp, borderBrush, BrandShape.Pill)
         ) {
             Row(
                 modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
@@ -710,11 +702,11 @@ private fun ShortcutTile(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                shadowElevation = 2.dp,
-                modifier = Modifier.size(56.dp)
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .liquidGlass(RoundedCornerShape(22.dp), elevation = 7.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (isAddTile) {

@@ -176,8 +176,12 @@ fun TabOverviewScreen(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .liquidGlass(BrandShape.Pill, elevation = 5.dp)
+                    .padding(horizontal = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 TabFilterChip(
                     label = "Tabs (${tabs.count { !it.isIncognito }})",
@@ -309,7 +313,12 @@ fun TabOverviewScreen(
                 }
             }
 
-            Surface(tonalElevation = 4.dp, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .liquidGlass(RoundedCornerShape(34.dp), elevation = 12.dp)
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -445,7 +454,7 @@ private fun TabPreviewCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(196.dp)
             .border(
                 width = if (isActive) 2.dp else 1.dp,
                 brush = if (isActive) activeBorder
@@ -456,7 +465,7 @@ private fun TabPreviewCard(
         shape = BrandShape.Card,
         colors = CardDefaults.cardColors(
             containerColor = if (tab.isIncognito) MaterialTheme.colorScheme.surface
-            else MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+            else MaterialTheme.colorScheme.surfaceContainerLowest
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isActive) 6.dp else 2.dp)
     ) {
@@ -496,8 +505,8 @@ private fun TabPreviewCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(66.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .height(82.dp)
+                    .clip(RoundedCornerShape(20.dp))
                     .conditionalBrushBackground(
                         useBrush = !tab.isIncognito,
                         brush = SearchBrandColors.SoftCoolBrush,

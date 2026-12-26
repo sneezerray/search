@@ -62,6 +62,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -135,14 +136,14 @@ fun FloatingBottomAddressBar(
             exit = fadeOut() + slideOutVertically { it / 3 } + shrinkVertically()
         ) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(30.dp),
                 tonalElevation = 4.dp,
                 shadowElevation = 10.dp,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 264.dp)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(30.dp))
             ) {
                 Column {
                     Box(
@@ -202,17 +203,14 @@ fun FloatingBottomAddressBar(
             }
         }
 
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            tonalElevation = 6.dp,
-            shadowElevation = 12.dp,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .liquidGlass(RoundedCornerShape(34.dp), elevation = 14.dp)
                 .border(
-                    width = if (expanded) 1.5.dp else 1.dp,
-                    brush = if (expanded) focusBrush else SolidColor(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
-                    shape = RoundedCornerShape(28.dp)
+                    width = if (expanded) 1.5.dp else 0.dp,
+                    brush = if (expanded) focusBrush else SolidColor(Color.Transparent),
+                    shape = RoundedCornerShape(34.dp)
                 )
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -238,7 +236,7 @@ fun FloatingBottomAddressBar(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(BrandShape.Pill)
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
@@ -353,8 +351,8 @@ fun FloatingBottomAddressBar(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                                    .clip(BrandShape.Pill)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
                                     .clickable { onExpandChange(true) }
                                     .padding(horizontal = 14.dp, vertical = 10.dp)
                             ) {

@@ -169,7 +169,7 @@ fun KidsAllowlistSheet(
     androidx.compose.material3.ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier

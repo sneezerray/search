@@ -104,7 +104,7 @@ fun BrowserMenuSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -326,14 +326,8 @@ private fun MenuListRow(
             .padding(horizontal = 4.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Box(
-            modifier = Modifier
-                .size(34.dp)
-                .clip(RoundedCornerShape(11.dp))
-                .background(tint.copy(alpha = 0.13f)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(18.dp))
+        SoftOrb(tint = tint, size = 38.dp) {
+            Icon(imageVector = icon, contentDescription = null, tint = tint, modifier = Modifier.size(19.dp))
         }
         Spacer(modifier = Modifier.width(14.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
