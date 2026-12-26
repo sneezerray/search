@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
             echo "tag=V2.0.0-beta.6" >> "$GITHUB_OUTPUT"
-            echo "title=Search 2.0.0-beta.6" >> "$GITHUB_OUTPUT"
+            echo "title=Search 2.0.0-beta.6 — Safari-inspired redesign" >> "$GITHUB_OUTPUT"
           else
             TAG="$GITHUB_REF_NAME"
             [[ "$TAG" =~ ^[vV][0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
