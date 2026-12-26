@@ -25,6 +25,8 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.CloudSync
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -152,7 +154,7 @@ fun OnboardingScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
-                            current.features.forEach { feature ->
+                            current.features.forEachIndexed { featureIndex, feature ->
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
                                     verticalAlignment = Alignment.CenterVertically,
@@ -166,7 +168,7 @@ fun OnboardingScreen(
                                         contentAlignment = Alignment.Center
                                     ) {
                                         androidx.compose.material3.Icon(
-                                            imageVector = current.icon,
+                                            imageVector = when (featureIndex) { 0 -> Icons.Rounded.Shield; 1 -> Icons.Rounded.Lock; else -> Icons.Rounded.Person },
                                             contentDescription = null,
                                             tint = androidx.compose.ui.graphics.Color.White,
                                             modifier = Modifier.size(16.dp)
@@ -249,13 +251,13 @@ fun OnboardingScreen(
                 if (!isLast) {
                     TextButton(onClick = { pageIndex++ }) { Text("Next") }
                 }
-                GradientActionButton(
-                    text = if (isLast) "Get started" else "Continue",
-                    modifier = Modifier.weight(1f),
-                    onClick = {
-                        if (isLast) onFinish() else pageIndex++
-                    }
-                )
+                androidx.compose.material3.Button(
+                    onClick = { if (isLast) onFinish() else pageIndex++ },
+                    modifier = Modifier.weight(1f).height(52.dp),
+                    shape = RoundedCornerShape(16.dp)
+                ) {
+                    Text(if (isLast) "Get started" else "Continue", fontWeight = FontWeight.SemiBold)
+                }
             }
             Text(
                 text = "© 2026 Sneezer Ray. All rights reserved.",
