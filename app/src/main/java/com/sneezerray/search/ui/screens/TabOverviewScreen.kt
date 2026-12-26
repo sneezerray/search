@@ -116,7 +116,6 @@ fun TabOverviewScreen(
     val isPrivate = filterMode == TabFilterMode.INCOGNITO
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), incognito = isPrivate)
         Column(
             modifier = Modifier
                 .fillMaxSize()
