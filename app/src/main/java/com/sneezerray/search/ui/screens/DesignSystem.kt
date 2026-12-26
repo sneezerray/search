@@ -111,23 +111,15 @@ object BrandTokens {
 @Composable
 fun Modifier.liquidGlass(
     shape: Shape,
-    elevation: Dp = 8.dp,
+    elevation: Dp = 0.dp,
     tint: Color = MaterialTheme.colorScheme.surface
 ): Modifier {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    return if (dark) {
-        // No shadow here: Android draws shadows through translucent fills as dark patches.
-        this
-            .clip(shape)
-            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.075f))))
-            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
-    } else {
-        this
-            .shadow(elevation, shape, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow)
-            .clip(shape)
-            .background(tint)
-            .border(1.dp, Color.White, shape)
-    }
+    // Search's native-feeling surface: opaque, quiet and readable. No fake blur or neon rim.
+    return this
+        .shadow(elevation.coerceAtMost(2.dp), shape, clip = false)
+        .clip(shape)
+        .background(tint)
+        .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f), shape)
 }
 
 private val GlassShadow = Color(0xFF4A6690)
@@ -272,10 +264,7 @@ private fun DrawScope.bubble(x: Float, y: Float, r: Float, tint: Color, strength
 @Composable
 fun BrandScreen(content: @Composable () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
-        Box {
-            AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), alpha = 0.6f)
-            Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) { content() }
-        }
+        Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) { content() }
     }
 }
 
@@ -476,24 +465,16 @@ fun PremiumCard(
     shape: Shape = BrandShape.Card,
     content: @Composable () -> Unit
 ) {
-    Box(
+    Surface(
         modifier = modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.bouncyClickable { onClick() } else Modifier)
-            .liquidGlass(shape, elevation = 6.dp)
+            .then(if (onClick != null) Modifier.bouncyClickable { onClick() } else Modifier),
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 0.dp,
+        shadowElevation = 0.dp
     ) {
-        if (accent != null) {
-            Box(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(top = 6.dp)
-                    .width(36.dp)
-                    .height(4.dp)
-                    .clip(BrandShape.Pill)
-                    .background(accent)
-            )
-        }
-        Column(modifier = Modifier.padding(18.dp)) { content() }
+        Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 15.dp)) { content() }
     }
 }
 
