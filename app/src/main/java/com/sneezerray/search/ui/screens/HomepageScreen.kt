@@ -131,12 +131,10 @@ fun HomepageScreen(
     val recentSites = remember(browsingHistory) { browsingHistory.take(4) }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        HomeBackdrop(isIncognito = isIncognito, settings = settings)
-
         LazyColumn(
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 180.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 150.dp),
+            verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
             item {
                 EnterAnimation {
@@ -158,26 +156,6 @@ fun HomepageScreen(
                         onOpenUrl = onOpenUrl,
                         onDelete = onDeleteShortcut
                     )
-                }
-            }
-
-            item {
-                EnterAnimation(delay = 90) {
-                    PremiumCard(onClick = onOpenShield) {
-                        SectionHeader(title = "Privacy Report", icon = Icons.Rounded.Shield)
-                        Spacer(modifier = Modifier.height(10.dp))
-                        val blocked = settings.totalAdsBlocked + settings.totalTrackersBlocked
-                        Text("$blocked ads & trackers blocked", style = MaterialTheme.typography.titleMedium)
-                        Text(
-                            text = if (settings.adBlockingEnabled || settings.trackerBlockingEnabled) {
-                                "Search Shield is protecting your browsing"
-                            } else {
-                                "Blocking is off. Turn it on in Settings."
-                            },
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
                 }
             }
 
@@ -219,21 +197,6 @@ fun HomepageScreen(
                             }
                         }
                     }
-                }
-            }
-
-            item {
-                EnterAnimation(delay = 170) {
-                    QuickAccessRow(
-                        bookmarkCount = bookmarkCount,
-                        historyCount = browsingHistory.size,
-                        downloadCount = downloadCount,
-                        tabCount = tabCount,
-                        onBookmarks = onOpenBookmarks,
-                        onHistory = onOpenHistory,
-                        onDownloads = onOpenDownloads,
-                        onTabs = onOpenTabOverview
-                    )
                 }
             }
 
@@ -323,26 +286,24 @@ private fun StartPageHeader(
     onOpenSettings: () -> Unit
 ) {
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .liquidGlass(BrandShape.Pill)
-            .padding(horizontal = 6.dp, vertical = 4.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = if (isIncognito) "Private Browsing" else "Start Page",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onBackground
+            )
+            Text(
+                text = if (isIncognito) "Your activity stays on this device" else "A little space for the web",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
         SpringIconButton(onClick = onNewIncognitoTab) {
             Icon(Icons.Rounded.VisibilityOff, contentDescription = "New private tab")
-        }
-        Row(
-            modifier = Modifier.weight(1f),
-            horizontalArrangement = Arrangement.Center,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            BrandMark(size = 30.dp, rounded = 10.dp)
-            Spacer(modifier = Modifier.width(8.dp))
-            Text(
-                text = if (isIncognito) "Search Private" else "Search",
-                style = MaterialTheme.typography.titleLarge
-            )
         }
         SpringIconButton(onClick = onOpenSettings) {
             Icon(Icons.Rounded.Settings, contentDescription = "Settings")
