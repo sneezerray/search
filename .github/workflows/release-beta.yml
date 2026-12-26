@@ -3,7 +3,7 @@ name: Publish Beta Pre-release
 
 on:
   push:
-    branches: [beta-5]
+    branches: [beta-6]
     paths:
       - '.github/workflows/release-beta.yml'
     tags: ['v*.*.*-beta.*', 'V*.*.*-beta.*']
@@ -52,8 +52,8 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
-            echo "tag=V2.0.0-beta.5" >> "$GITHUB_OUTPUT"
-            echo "title=Search 2.0.1beta.5" >> "$GITHUB_OUTPUT"
+            echo "tag=V2.0.0-beta.6" >> "$GITHUB_OUTPUT"
+            echo "title=Search 2.0.0-beta.6" >> "$GITHUB_OUTPUT"
           else
             TAG="$GITHUB_REF_NAME"
             [[ "$TAG" =~ ^[vV][0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
