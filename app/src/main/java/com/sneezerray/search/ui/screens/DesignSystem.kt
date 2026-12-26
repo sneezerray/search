@@ -132,25 +132,12 @@ fun SoftOrb(
     size: Dp = 42.dp,
     content: @Composable () -> Unit
 ) {
-    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val surface = MaterialTheme.colorScheme.surface
-    val body = lerp(surface, tint, if (dark) 0.34f else 0.26f)
-    val shine = lerp(surface, Color.White, if (dark) 0.22f else 1f)
-    val shape = RoundedCornerShape(size * 0.36f)
+    val shape = RoundedCornerShape(size * 0.30f)
     Box(
         modifier = modifier
             .size(size)
-            .shadow(5.dp, shape, ambientColor = GlassShadow, spotColor = GlassShadow)
             .clip(shape)
-            .drawBehind {
-                drawRect(
-                    Brush.radialGradient(
-                        listOf(shine, body),
-                        center = Offset(this.size.width * 0.3f, this.size.height * 0.22f),
-                        radius = this.size.maxDimension
-                    )
-                )
-            },
+            .background(tint.copy(alpha = if (MaterialTheme.colorScheme.background.luminance() < 0.5f) 0.18f else 0.11f)),
         contentAlignment = Alignment.Center
     ) { content() }
 }
