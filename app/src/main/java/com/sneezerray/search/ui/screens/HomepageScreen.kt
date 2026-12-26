@@ -273,8 +273,14 @@ fun HomepageScreen(
                         }
                     }
                 } else {
-                    items(discoverArticles, key = { it.id }) { article ->
-                        DiscoverCard(article = article, onClick = { onOpenUrl(article.url) })
+                    discoverArticles.forEachIndexed { index, article ->
+                        item(key = article.id) {
+                            DiscoverCard(
+                                article = article,
+                                featured = index == 0,
+                                onClick = { onOpenUrl(article.url) }
+                            )
+                        }
                     }
                 }
             }
@@ -634,56 +640,130 @@ private fun RecentSiteRow(item: HistoryEntity, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DiscoverCard(article: DiscoverArticle, onClick: () -> Unit) {
+private fun DiscoverCard(
+    article: DiscoverArticle,
+    featured: Boolean = false,
+    onClick: () -> Unit
+) {
     PremiumCard(onClick = onClick, accent = SearchBrandColors.CoolBrush) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (featured) 12.dp else 8.dp)) {
+            if (featured) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
                         modifier = Modifier
-                            .height(4.dp)
-                            .width(24.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(SearchBrandColors.SignatureBrush)
-                    )
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            "EDITOR'S PICK",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
-                        text = listOf(article.source, article.publishedAt)
-                            .filter { it.isNotBlank() }
-                            .joinToString(" • "),
+                        text = article.source,
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                if (!article.imageUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = article.imageUrl,
+                        contentDescription = "Image for ${article.title}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(164.dp)
+                            .clip(RoundedCornerShape(BrandShape.Tile))
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(92.dp)
+                            .clip(RoundedCornerShape(BrandShape.Tile))
+                            .background(SearchBrandColors.CoolBrush),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Text(
+                            article.source.take(1).uppercase(),
+                            modifier = Modifier.padding(start = 22.dp),
+                            style = MaterialTheme.typography.displayMedium,
+                            color = Color.White.copy(alpha = 0.88f),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 Text(
                     text = article.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (article.summary.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = article.summary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
-            if (!article.imageUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = article.imageUrl,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(width = 92.dp, height = 92.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                Text(
+                    text = listOf(article.publishedAt, "Read story")
+                        .filter { it.isNotBlank() }
+                        .joinToString("  ·  "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
                 )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = listOf(article.source, article.publishedAt)
+                                .filter { it.isNotBlank() }
+                                .joinToString("  ·  "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(7.dp))
+                        Text(
+                            text = article.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (article.summary.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = article.summary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (!article.imageUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = article.imageUrl,
+                            contentDescription = "Image for ${article.title}",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(width = 88.dp, height = 88.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                        )
+                    }
+                }
             }
         }
     }
