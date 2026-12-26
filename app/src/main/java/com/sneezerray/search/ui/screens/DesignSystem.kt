@@ -114,12 +114,22 @@ fun Modifier.liquidGlass(
     elevation: Dp = 0.dp,
     tint: Color = MaterialTheme.colorScheme.surface
 ): Modifier {
-    // Search's native-feeling surface: opaque, quiet and readable. No fake blur or neon rim.
+    // Lightweight Liquid Glass: translucent tint, inner highlight and a restrained ambient shadow.
+    // Avoids real-time backdrop blur so scrolling stays smooth on low-memory Android devices.
     return this
-        .shadow(elevation.coerceAtMost(2.dp), shape, clip = false)
+        .shadow(elevation.coerceAtMost(10.dp), shape, clip = false, ambientColor = GlassShadow.copy(alpha = 0.18f), spotColor = GlassShadow.copy(alpha = 0.22f))
         .clip(shape)
-        .background(tint)
-        .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.42f), shape)
+        .background(
+            Brush.verticalGradient(
+                listOf(
+                    Color.White.copy(alpha = if (tint.luminance() < 0.35f) 0.16f else 0.42f),
+                    tint.copy(alpha = 0.72f),
+                    tint.copy(alpha = 0.84f)
+                )
+            )
+        )
+        .border(0.7.dp, Color.White.copy(alpha = if (tint.luminance() < 0.35f) 0.22f else 0.62f), shape)
+        .border(0.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.32f), shape)
 }
 
 private val GlassShadow = Color(0xFF4A6690)
