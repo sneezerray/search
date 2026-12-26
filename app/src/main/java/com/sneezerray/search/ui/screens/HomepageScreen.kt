@@ -131,6 +131,8 @@ fun HomepageScreen(
     val recentSites = remember(browsingHistory) { browsingHistory.take(4) }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        HomeBackdrop(isIncognito = isIncognito, settings = settings)
+
         LazyColumn(
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
             contentPadding = PaddingValues(start = 22.dp, end = 22.dp, top = 22.dp, bottom = 150.dp),
@@ -733,7 +735,6 @@ private fun DiscoverCard(
 @Composable
 private fun HomeBackdrop(isIncognito: Boolean, settings: BrowserSettings) {
     val isDark = isDarkTheme(settings.themeMode, isIncognito, isSystemInDarkTheme())
-
     if (settings.wallpaper == HomepageWallpaper.CUSTOM_IMAGE && !settings.customWallpaperPath.isNullOrBlank()) {
         val file = File(settings.customWallpaperPath)
         if (file.exists()) {
@@ -747,38 +748,13 @@ private fun HomeBackdrop(isIncognito: Boolean, settings: BrowserSettings) {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background.copy(alpha = if (isDark) 0.68f else 0.48f))
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = if (isDark) 0.76f else 0.62f))
                 )
             }
             return
         }
     }
-
-    AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), incognito = isIncognito, alpha = 0.75f)
-    val seasonal = SeasonalPalette.ambientColors(SeasonalPalette.current(), isDark)
-    Box(modifier = Modifier.fillMaxSize()) {
-        AmbientGlow(
-            modifier = Modifier
-                .size(280.dp)
-                .align(Alignment.TopStart),
-            color = seasonal.first(),
-            alpha = 1f
-        )
-        AmbientGlow(
-            modifier = Modifier
-                .size(260.dp)
-                .align(Alignment.TopEnd),
-            color = SearchBrandColors.GoogleRed,
-            alpha = if (isDark) 0.10f else 0.12f
-        )
-        AmbientGlow(
-            modifier = Modifier
-                .size(300.dp)
-                .align(Alignment.BottomCenter),
-            color = seasonal.last(),
-            alpha = 1f
-        )
-    }
+    Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
 }
 
 @Composable
