@@ -685,7 +685,7 @@ private fun DiscoverCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(92.dp)
-                            .clip(RoundedCornerShape(BrandShape.Tile))
+                            .clip(BrandShape.Tile)
                             .background(SearchBrandColors.CoolBrush),
                         contentAlignment = Alignment.CenterStart
                     ) {
