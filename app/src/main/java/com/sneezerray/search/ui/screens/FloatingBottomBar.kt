@@ -441,13 +441,6 @@ fun FloatingBottomAddressBar(
                                 onClick = onForward
                             )
                             NavAction(
-                                icon = Icons.Rounded.Home,
-                                label = "Home",
-                                enabled = true,
-                                selected = tab.isHomePage,
-                                onClick = onHome
-                            )
-                            NavAction(
                                 icon = Icons.Rounded.IosShare,
                                 label = "Share",
                                 enabled = !tab.isHomePage,
