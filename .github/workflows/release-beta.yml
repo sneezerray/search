@@ -37,7 +37,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="$GITHUB_REF_NAME"
-          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          [[ "$TAG" =~ ^[vV][0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
           ls -lh dist/*.apk
           test -f dist/Search-arm64-v8a-debug.apk
           test -f dist/Search-armeabi-v7a-debug.apk
@@ -61,7 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           TAG="$GITHUB_REF_NAME"
-          TITLE="Search ${TAG#v}"
+          TITLE="Search ${TAG:1}"
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release edit "$TAG" --prerelease --title "$TITLE" --notes-file release-notes.md
             gh release upload "$TAG" dist/*.apk dist/checksums.txt --clobber
