@@ -209,7 +209,7 @@ fun SearchBrowserApp(
         }
 
         if (showOfflineGame) {
-            BrandScreen { OfflinePipePuzzleScreen(onBack = { showOfflineGame = false }) }
+            BrandScreen { OfflineArcadeScreen(onBack = { showOfflineGame = false }) }
             return@SearchBrowserTheme
         }
 
