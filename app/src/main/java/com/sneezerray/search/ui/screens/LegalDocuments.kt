@@ -225,25 +225,45 @@ fun LegalAcceptanceScreen(
             }
         }
 
-        LegalDocuments.ALL.drop(3).forEach { doc ->
-            androidx.compose.material3.TextButton(onClick = { viewingDocument = doc }) {
-                Text("Read full ${doc.title}")
+        Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+        ) {
+            Column {
+                (LegalDocuments.ALL.drop(3) + selected).distinctBy { it.assetName }.forEachIndexed { index, doc ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().bouncyClickable { viewingDocument = doc }.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(if (doc in LegalDocuments.ALL.drop(3)) "Read full ${doc.title}" else "Open full ${doc.title}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                        Text("›", color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.titleLarge)
+                    }
+                    if (index < (LegalDocuments.ALL.drop(3) + selected).distinctBy { it.assetName }.lastIndex) {
+                        androidx.compose.material3.HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+                    }
+                }
             }
         }
-        androidx.compose.material3.TextButton(onClick = { viewingDocument = selected }) {
-            Text("Open full ${selected.title}")
-        }
-
-        LegalCheckBox("I have read and accept the Terms of Service", termsChecked) { termsChecked = it }
-        LegalCheckBox("I have read and accept the Privacy Policy", privacyChecked) { privacyChecked = it }
-        LegalCheckBox("I have read and accept the Software Notice", noticeChecked) { noticeChecked = it }
-
-        GradientActionButton(
-            text = "Accept & Continue",
-            enabled = termsChecked && privacyChecked && noticeChecked,
+        Surface(
             modifier = Modifier.fillMaxWidth(),
-            onClick = { onAccept(termsChecked, privacyChecked, noticeChecked) }
-        )
+            shape = RoundedCornerShape(18.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = androidx.compose.foundation.BorderStroke(0.7.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
+        ) {
+            Column {
+                LegalCheckBox("I have read and accept the Terms of Service", termsChecked) { termsChecked = it }
+                LegalCheckBox("I have read and accept the Privacy Policy", privacyChecked) { privacyChecked = it }
+                LegalCheckBox("I have read and accept the Software Notice", noticeChecked) { noticeChecked = it }
+            }
+        }
+        androidx.compose.material3.Button(
+            onClick = { onAccept(termsChecked, privacyChecked, noticeChecked) },
+            enabled = termsChecked && privacyChecked && noticeChecked,
+            modifier = Modifier.fillMaxWidth().height(52.dp),
+            shape = RoundedCornerShape(16.dp)
+        ) { Text("Accept & Continue", fontWeight = FontWeight.SemiBold) }
         Text(
             text = "Search is proprietary freeware developed by Sneezer Ray. No account, telemetry, or cloud sync is required.",
             style = MaterialTheme.typography.labelSmall,
@@ -258,7 +278,7 @@ private fun LegalCheckBox(label: String, checked: Boolean, onChange: (Boolean) -
         modifier = Modifier
             .fillMaxWidth()
             .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f), RoundedCornerShape(12.dp))
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 12.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Checkbox(checked = checked, onCheckedChange = onChange)
