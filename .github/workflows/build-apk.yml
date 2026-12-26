@@ -2,7 +2,7 @@ name: Build APK
 
 on:
   push:
-    branches: [main, "redesign/**"]
+    branches: [main, "redesign/**", "beta-5"]
   workflow_dispatch:
   workflow_call:
     inputs:
