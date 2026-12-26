@@ -20,9 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -288,16 +287,14 @@ fun TabOverviewScreen(
                     )
                 }
             } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 168.dp),
+                LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     itemsIndexed(displayedTabs, key = { _, tab -> tab.id }) { index, tab ->
                         val group = tabGroups.find { it.id == tab.groupId }
-                        EnterAnimation(delay = (index * 28).coerceAtMost(140)) {
+                        EnterAnimation(delay = (index * 24).coerceAtMost(120)) {
                             TabPreviewCard(
                                 tab = tab,
                                 group = group,
@@ -454,7 +451,7 @@ private fun TabPreviewCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(196.dp)
+            .height(164.dp)
             .border(
                 width = if (isActive) 2.dp else 1.dp,
                 brush = if (isActive) activeBorder
@@ -505,7 +502,7 @@ private fun TabPreviewCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(82.dp)
+                    .height(54.dp)
                     .clip(RoundedCornerShape(20.dp))
                     .conditionalBrushBackground(
                         useBrush = !tab.isIncognito,
