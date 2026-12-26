@@ -2,7 +2,7 @@ name: Publish Beta Pre-release
 
 on:
   push:
-    tags: ['v*.*.*-beta.*']
+    tags: ['v*.*.*-beta.*', 'V*.*.*-beta.*']
 
 permissions:
   contents: write
@@ -49,7 +49,7 @@ jobs:
       - name: Prepare prerelease notes
         run: |
           TAG="$GITHUB_REF_NAME"
-          TITLE="Search ${TAG#v}"
+          TITLE="Search ${TAG:1}"
           sed "s/^# BETA — PRE-RELEASE. Not a stable production release./# $TITLE — PRE-RELEASE. Not a stable production release./" \
             docs/BETA_RELEASE_NOTES.md > release-notes.md
           cat dist/version.txt >> release-notes.md
