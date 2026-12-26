@@ -128,7 +128,7 @@ fun OnboardingScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    BrandMark(size = 88.dp, rounded = 26.dp, showGlow = false)
+                    BrandMark(size = 88.dp, rounded = 26.dp, showGlow = true)
                     Text(
                         text = current.title,
                         style = MaterialTheme.typography.headlineMedium.copy(
