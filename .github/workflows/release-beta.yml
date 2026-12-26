@@ -1,5 +1,5 @@
 name: Publish Search Beta 6 Pre-release
-# Triggered for the current beta branch workflow fix and for future beta tags.
+# Triggered for the current beta branch workflow fix and for future beta tags.\n# Beta 6 rebuild: refreshed Liquid Glass UI, legal/onboarding and offline arcade.
 
 on:
   push:
