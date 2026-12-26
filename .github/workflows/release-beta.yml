@@ -1,4 +1,5 @@
 name: Publish Beta Pre-release
+# Triggered for the current beta branch workflow fix and for future beta tags.
 
 on:
   push:
