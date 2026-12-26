@@ -213,13 +213,7 @@ fun FloatingBottomAddressBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f), RoundedCornerShape(34.dp))
-                .liquidGlass(RoundedCornerShape(34.dp), elevation = 0.dp)
-                .border(
-                    width = if (expanded) 1.5.dp else 0.dp,
-                    brush = if (expanded) focusBrush else SolidColor(Color.Transparent),
-                    shape = RoundedCornerShape(34.dp)
-                )
+                .padding(horizontal = 3.dp)
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 if (tab.isLoading && tab.progress in 1..99) {
@@ -366,10 +360,9 @@ fun FloatingBottomAddressBar(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(BrandShape.Pill)
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
+                                    .liquidGlass(RoundedCornerShape(28.dp), elevation = 7.dp, tint = MaterialTheme.colorScheme.surface.copy(alpha = 0.86f))
                                     .clickable { onExpandChange(true) }
-                                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                                    .padding(horizontal = 14.dp, vertical = 11.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
