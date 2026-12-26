@@ -2,7 +2,15 @@
 
 Package `com.sneezerray.search`, Android 8.0 / API 26+, compile and target SDK 36.
 
-This GeckoView-based beta (2.0.0 Beta 3) is intended for testing and feedback; expect beta defects and incomplete parity with desktop browsers.
+This GeckoView-based beta (2.0.0 Beta 4) is intended for testing and feedback; expect beta defects and incomplete parity with desktop browsers.
+
+## New in Beta 4
+
+- **Redesigned interface**: soft 3D pastel and liquid glass styling, with restyled home, address bar, tab switcher, menu and settings.
+- A still background replaces the animated one to reduce work on low-memory devices.
+- Browser engine and data storage are unchanged from Beta 3.
+- The new interface has not yet been tested on a physical device.
+- Beta 3 users can install this over their current app; both use the prerelease signing key.
 
 ## New features and changes
 
