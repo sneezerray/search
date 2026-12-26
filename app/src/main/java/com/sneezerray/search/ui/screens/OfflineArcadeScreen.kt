@@ -184,7 +184,7 @@ private fun ArcadeGameView(game: ArcadeEntry, onBack: () -> Unit) {
                     }
                     "Word Guess" -> {
                         Text("Guess the five-letter word.", style = MaterialTheme.typography.bodyMedium)
-                        OutlinedTextField(value = word, onValueChange = { word = it.take(5).uppercase() }, label = { Text("Your guess") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters}, singleLine = true)
+                        OutlinedTextField(value = word, onValueChange = { word = it.take(5).uppercase() }, label = { Text("Your guess") }, keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Characters), singleLine = true)
                         Button(onClick = { if (word.length == 5) { if (word == secret) { award(20); status = "Correct — $secret!" } else status = word.mapIndexed { i, ch -> if (ch == secret[i]) "🟩" else if (ch in secret) "🟨" else "⬛" }.joinToString("") } }) { Text("CHECK") }
                     }
                 }
