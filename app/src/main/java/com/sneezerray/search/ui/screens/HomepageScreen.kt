@@ -678,7 +678,7 @@ private fun DiscoverCard(
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(164.dp)
-                            .clip(RoundedCornerShape(BrandShape.Tile))
+                            .clip(BrandShape.Tile)
                     )
                 } else {
                     Box(
