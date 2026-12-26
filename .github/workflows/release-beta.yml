@@ -1,11 +1,17 @@
-name: Publish Search Beta 6 Pre-release
-# Triggered for the current beta branch workflow fix and for future beta tags.\n# Beta 6 rebuild: refreshed Liquid Glass UI, legal/onboarding and offline arcade.\n# Re-run after resolving the homepage icon compilation error.
+name: Publish Search Beta 7 Pre-release
 
 on:
   push:
-    branches: [beta-6]
+    branches: [beta-7]
     paths:
       - '.github/workflows/release-beta.yml'
+      - 'app/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'gradle.properties'
+      - 'scripts/**'
+      - 'docs/BETA_RELEASE_NOTES.md'
     tags: ['v*.*.*-beta.*', 'V*.*.*-beta.*']
 
 permissions:
@@ -15,7 +21,7 @@ jobs:
   build:
     uses: ./.github/workflows/build-apk.yml
     with:
-      # Publish verified debug APKs until a persistent signing key is configured.
+      # Debug APKs are used until the persistent signing secret is verified in CI.
       distribution_build: false
 
   release:
@@ -29,13 +35,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Download verified APK artifacts
         uses: actions/download-artifact@v4
         with:
           name: search-verified-debug-apks
           path: dist
-
       - name: Verify downloaded artifacts
         run: |
           set -euo pipefail
@@ -46,31 +50,26 @@ jobs:
           test "$(find dist -maxdepth 1 -name 'Search-*-debug.apk' | wc -l)" -eq 3
           test -f dist/version.txt
           (cd dist && sha256sum -c checksums.txt)
-
       - name: Select release
         id: release
         run: |
           set -euo pipefail
           if [[ "$GITHUB_REF_TYPE" == "branch" ]]; then
-            echo "tag=V2.0.0-beta.6" >> "$GITHUB_OUTPUT"
-            echo "title=Search 2.0.0-beta.6 — Safari-inspired redesign" >> "$GITHUB_OUTPUT"
+            TAG="v2.0.0-beta.7"
           else
             TAG="$GITHUB_REF_NAME"
             [[ "$TAG" =~ ^[vV][0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
-            echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-            echo "title=Search ${TAG:1}" >> "$GITHUB_OUTPUT"
           fi
-
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "title=Search 2.0.0-beta.7 — Safari-inspired rebuild" >> "$GITHUB_OUTPUT"
       - name: Prepare prerelease notes
         run: |
           TITLE="${{ steps.release.outputs.title }}"
-          sed "s/^# BETA — PRE-RELEASE. Not a stable production release./# $TITLE — PRE-RELEASE. Not a stable production release./" \
-            docs/BETA_RELEASE_NOTES.md > release-notes.md
+          sed "s/^# BETA — PRE-RELEASE. Not a stable production release./# $TITLE — PRE-RELEASE. Not a stable production release/" docs/BETA_RELEASE_NOTES.md > release-notes.md
           cat dist/version.txt >> release-notes.md
-          printf '\n## SHA-256 checksums\n\n```\n' >> release-notes.md
+          printf '\n## SHA-256 checksums\n\n\`\`\`\n' >> release-notes.md
           cat dist/checksums.txt >> release-notes.md
-          printf '```\n' >> release-notes.md
-
+          printf '\n\`\`\`\n' >> release-notes.md
       - name: Publish APKs to GitHub Release
         env:
           TAG: ${{ steps.release.outputs.tag }}
@@ -81,7 +80,6 @@ jobs:
             gh release edit "$TAG" --prerelease --title "$TITLE" --notes-file release-notes.md
             gh release upload "$TAG" dist/*.apk dist/checksums.txt --clobber
           else
-            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "$TITLE" \
-              --notes-file release-notes.md dist/*.apk dist/checksums.txt
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "$TITLE" --notes-file release-notes.md dist/*.apk dist/checksums.txt
           fi
           gh release view "$TAG" --json tagName,name,isPrerelease,url,assets
