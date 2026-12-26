@@ -1,5 +1,7 @@
 package com.sneezerray.search.ui.screens
 
+import android.view.HapticFeedbackConstants
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -70,6 +72,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -167,6 +170,7 @@ fun Modifier.bouncyClickable(
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val view = LocalView.current
     val scale by animateFloatAsState(
         targetValue = if (pressed && enabled) 0.955f else 1f,
         animationSpec = BrandMotion.PressSpring,
@@ -178,7 +182,10 @@ fun Modifier.bouncyClickable(
             enabled = enabled,
             interactionSource = interactionSource,
             indication = null,
-            onClick = onClick
+            onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                onClick()
+            }
         )
 }
 
