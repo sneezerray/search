@@ -72,6 +72,11 @@ The current beta is **Search 2.0.0-beta.4** (`versionCode 5`). Notes and SHA-256
 - GeckoView `145.0.20251124145406` is pinned to stay compatible with compile/target SDK 36, AGP 8.13.2, and Kotlin 2.2.20.
 - No developer-operated backend, telemetry, or release signing keys are included in this repository; the prerelease signing key is supplied through GitHub Actions secrets. External websites, search engines, DNS operators, and network providers still see normal connection metadata.
 
+## Development Acknowledgements
+
+- **Project creator and maintainer:** Sneezer Ray.
+- **AI-assisted development:** ChatGPT (OpenAI) — implementation assistance, code review, debugging, and CI/release workflow improvements. AI assistance is credited transparently; it is not a human or GitHub account contributor.
+
 ## Legal
 
 Bundled in-app legal pages and `app/src/main/assets/legal/`: Terms of Service, Privacy Policy, Software Notice, Proprietary License, Third-Party Licenses (including Mozilla GeckoView MPL 2.0 attribution), and Security Disclaimer. Search is proprietary freeware, not open source.
