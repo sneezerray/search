@@ -1,4 +1,4 @@
-name: Publish Beta Pre-release
+name: Publish Search Beta 6 Pre-release
 # Triggered for the current beta branch workflow fix and for future beta tags.
 
 on:
