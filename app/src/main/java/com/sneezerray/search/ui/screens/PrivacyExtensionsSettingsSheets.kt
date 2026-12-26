@@ -129,7 +129,7 @@ fun SiteShieldSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         LazyColumn(
             modifier = Modifier
@@ -179,7 +179,7 @@ fun SiteShieldSheet(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            androidx.compose.material3.Switch(
+                            IOSSwitch(
                                 checked = !isAllowlisted,
                                 onCheckedChange = { onToggleSiteAllowlist(currentHost) }
                             )
@@ -298,7 +298,8 @@ private fun StatCard(
     Surface(
         modifier = modifier,
         shape = BrandShape.Tile,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f)
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shadowElevation = 3.dp
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -347,7 +348,7 @@ fun ExtensionsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -436,7 +437,7 @@ fun ExtensionsSheet(
                                     Icon(Icons.Rounded.Delete, contentDescription = "Delete script", modifier = Modifier.size(18.dp))
                                 }
                             }
-                            androidx.compose.material3.Switch(
+                            IOSSwitch(
                                 checked = ext.enabled,
                                 onCheckedChange = { onToggleExtension(ext) }
                             )
@@ -516,7 +517,7 @@ fun SettingsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         when (destination) {
             SettingsDestination.ROOT -> {
@@ -937,17 +938,12 @@ private fun SettingsCategoryCard(category: SettingsCategory) {
             .fillMaxWidth()
             .bouncyClickable(onClick = category.onClick),
         shape = BrandShape.Tile,
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shadowElevation = 3.dp
     ) {
         Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(13.dp))
-                    .background(category.tint.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(category.icon, contentDescription = null, tint = category.tint, modifier = Modifier.size(21.dp))
+            SoftOrb(tint = category.tint, size = 44.dp) {
+                Icon(category.icon, contentDescription = null, tint = category.tint, modifier = Modifier.size(22.dp))
             }
             Spacer(modifier = Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
@@ -1105,7 +1101,7 @@ fun WallpaperSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -1167,7 +1163,7 @@ fun SyncSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier

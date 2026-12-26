@@ -20,9 +20,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -176,8 +175,12 @@ fun TabOverviewScreen(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 14.dp)
+                    .liquidGlass(BrandShape.Pill, elevation = 5.dp)
+                    .padding(horizontal = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 TabFilterChip(
                     label = "Tabs (${tabs.count { !it.isIncognito }})",
@@ -284,16 +287,14 @@ fun TabOverviewScreen(
                     )
                 }
             } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 168.dp),
+                LazyColumn(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    contentPadding = PaddingValues(18.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     itemsIndexed(displayedTabs, key = { _, tab -> tab.id }) { index, tab ->
                         val group = tabGroups.find { it.id == tab.groupId }
-                        EnterAnimation(delay = (index * 28).coerceAtMost(140)) {
+                        EnterAnimation(delay = (index * 24).coerceAtMost(120)) {
                             TabPreviewCard(
                                 tab = tab,
                                 group = group,
@@ -309,7 +310,12 @@ fun TabOverviewScreen(
                 }
             }
 
-            Surface(tonalElevation = 4.dp, color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .liquidGlass(RoundedCornerShape(34.dp), elevation = 12.dp)
+            ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 12.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -445,7 +451,7 @@ private fun TabPreviewCard(
     Card(
         modifier = Modifier
             .fillMaxWidth()
-            .height(180.dp)
+            .height(164.dp)
             .border(
                 width = if (isActive) 2.dp else 1.dp,
                 brush = if (isActive) activeBorder
@@ -456,7 +462,7 @@ private fun TabPreviewCard(
         shape = BrandShape.Card,
         colors = CardDefaults.cardColors(
             containerColor = if (tab.isIncognito) MaterialTheme.colorScheme.surface
-            else MaterialTheme.colorScheme.surface.copy(alpha = 0.96f)
+            else MaterialTheme.colorScheme.surfaceContainerLowest
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = if (isActive) 6.dp else 2.dp)
     ) {
@@ -496,8 +502,8 @@ private fun TabPreviewCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(66.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .height(54.dp)
+                    .clip(RoundedCornerShape(20.dp))
                     .conditionalBrushBackground(
                         useBrush = !tab.isIncognito,
                         brush = SearchBrandColors.SoftCoolBrush,

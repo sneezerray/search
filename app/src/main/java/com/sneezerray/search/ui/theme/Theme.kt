@@ -2,7 +2,9 @@ package com.sneezerray.search.ui.theme
 
 import android.app.Activity
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -14,32 +16,33 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import com.sneezerray.search.data.model.ThemeMode
 
 object SearchBrandColors {
-    val GoogleBlue = Color(0xFF4285F4)
-    val GoogleRed = Color(0xFFEA4335)
-    val GoogleYellow = Color(0xFFFBBC05)
-    val GoogleGreen = Color(0xFF34A853)
-    val DeepBlue = Color(0xFF1967D2)
-    val ExtensionPurple = Color(0xFF9334E6)
-    val NeutralIcon = Color(0xFF5F6368)
+    val GoogleBlue = Color(0xFF4C8DC4)
+    val GoogleRed = Color(0xFFD4788F)
+    val GoogleYellow = Color(0xFFC98F52)
+    val GoogleGreen = Color(0xFF3E9E86)
+    val DeepBlue = Color(0xFF356F9F)
+    val ExtensionPurple = Color(0xFF8A7CC8)
+    val NeutralIcon = Color(0xFF6E7C92)
 
     // Aurora palette sampled from the developer-provided UI reference images.
-    val AuroraPurple = Color(0xFF7C3F90)
-    val AuroraIndigo = Color(0xFF27386F)
-    val AuroraCyan = Color(0xFF247384)
+    val AuroraPurple = Color(0xFFB7ABE8)
+    val AuroraIndigo = Color(0xFFA9C8EC)
+    val AuroraCyan = Color(0xFFA9DECB)
 
     val SignatureBrush = Brush.linearGradient(
-        colors = listOf(GoogleBlue, GoogleRed, GoogleYellow, GoogleGreen)
+        colors = listOf(Color(0xFF4FA08F), Color(0xFF4C8DC4), Color(0xFF8A7CC8))
     )
     val AuroraBrush = Brush.linearGradient(
         colors = listOf(AuroraPurple, AuroraIndigo, AuroraCyan)
     )
     val PrivateBrush = Brush.linearGradient(
-        colors = listOf(Color(0xFF3C445C), Color(0xFF5F6B8A), Color(0xFF8A94A8))
+        colors = listOf(Color(0xFF55607C), Color(0xFF6F719A), Color(0xFF8A83AE))
     )
     val GroupPalette = listOf(GoogleBlue, GoogleRed, GoogleYellow, GoogleGreen, ExtensionPurple)
     val CoolBrush = Brush.linearGradient(
@@ -67,96 +70,128 @@ object SearchBrandColors {
 }
 
 private val LightColors = lightColorScheme(
-    primary = Color(0xFF1A73E8),
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFD3E3FD),
-    onPrimaryContainer = Color(0xFF041E49),
-    secondary = Color(0xFF188038),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFDFF3E4),
-    onSecondaryContainer = Color(0xFF0A361B),
-    tertiary = Color(0xFFC5221F),
-    onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFFCE8E6),
-    onTertiaryContainer = Color(0xFF410E0B),
-    background = Color(0xFFFBFCFE),
-    onBackground = Color(0xFF1B1C1E),
+    primary = Color(0xFF347D83),
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = Color(0xFFDCEFEB),
+    onPrimaryContainer = Color(0xFF173B3D),
+    secondary = Color(0xFF4C9181),
+    onSecondary = Color(0xFFFFFFFF),
+    secondaryContainer = Color(0xFFD9EEE6),
+    onSecondaryContainer = Color(0xFF183D34),
+    tertiary = Color(0xFF75619F),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFEAE4F8),
+    onTertiaryContainer = Color(0xFF2D2150),
+    background = Color(0xFFF3F6F5),
+    onBackground = Color(0xFF1C1C1E),
     surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF1B1C1E),
-    surfaceVariant = Color(0xFFEFF2F8),
-    onSurfaceVariant = Color(0xFF444746),
-    surfaceTint = Color(0xFF1A73E8),
-    inverseSurface = Color(0xFF2E3034),
-    inverseOnSurface = Color(0xFFF2F4F8),
-    outline = Color(0xFFD5D9E0),
-    outlineVariant = Color(0xFFE7EAF0),
-    error = Color(0xFFD93025),
-    onError = Color.White,
-    errorContainer = Color(0xFFFCE8E6),
-    onErrorContainer = Color(0xFF410E0B),
-    scrim = Color(0xFF000000)
+    onSurface = Color(0xFF1C1C1E),
+    surfaceVariant = Color(0xFFE5EEEC),
+    onSurfaceVariant = Color(0xFF52615F),
+    surfaceTint = Color(0xFFFBFDFF),
+    inverseSurface = Color(0xFF2B3447),
+    inverseOnSurface = Color(0xFFF1F5FA),
+    inversePrimary = Color(0xFFA9D2F0),
+    outline = Color(0xFFC6D5D1),
+    outlineVariant = Color(0xFFDDE8E4),
+    error = Color(0xFFB3405A),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFBE0E6),
+    onErrorContainer = Color(0xFF4A1020),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFFFFFFFF),
+    surfaceDim = Color(0xFFDCE3EC),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = Color(0xFFF2F2F7),
+    surfaceContainer = Color(0xFFF1F6FB),
+    surfaceContainerHigh = Color(0xFFF8FAFE),
+    surfaceContainerHighest = Color(0xFFE6EDF5)
 )
 
 private val DarkColors = darkColorScheme(
-    primary = Color(0xFF8AB4F8),
-    onPrimary = Color(0xFF062E6F),
-    primaryContainer = Color(0xFF0B478F),
-    onPrimaryContainer = Color(0xFFD9E8FF),
-    secondary = Color(0xFF81C995),
-    onSecondary = Color(0xFF0B3218),
-    secondaryContainer = Color(0xFF1B4D2B),
-    onSecondaryContainer = Color(0xFFD5F2DC),
-    tertiary = Color(0xFFF28B82),
-    onTertiary = Color(0xFF601410),
-    tertiaryContainer = Color(0xFF5F1F1A),
-    onTertiaryContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF070E1E),
-    onBackground = Color(0xFFE6E8F2),
-    surface = Color(0xFF161D2E),
-    onSurface = Color(0xFFE6E8F2),
-    surfaceVariant = Color(0xFF28303D),
-    onSurfaceVariant = Color(0xFFC2C7D6),
-    surfaceTint = Color(0xFF8AB4F8),
-    inverseSurface = Color(0xFFE6E8EC),
-    inverseOnSurface = Color(0xFF2E3034),
-    outline = Color(0xFF3E4859),
-    outlineVariant = Color(0xFF2B3340),
-    error = Color(0xFFF28B82),
-    onError = Color(0xFF601410),
-    errorContainer = Color(0xFF5F1F1A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    scrim = Color(0xFF000000)
+    primary = Color(0xFF91DCCB),
+    onPrimary = Color(0xFF123B38),
+    primaryContainer = Color(0xFF254D50),
+    onPrimaryContainer = Color(0xFFE0F7F1),
+    secondary = Color(0xFF8ABFEA),
+    onSecondary = Color(0xFF17334A),
+    secondaryContainer = Color(0xFF2C4658),
+    onSecondaryContainer = Color(0xFFDCECF7),
+    tertiary = Color(0xFFFF8FA3),
+    onTertiary = Color(0xFF2E2352),
+    tertiaryContainer = Color(0xFF463D6B),
+    onTertiaryContainer = Color(0xFFEAE4FA),
+    background = Color(0xFF101D2B),
+    onBackground = Color(0xFFFFFFFF),
+    surface = Color(0xFF1A2B3A),
+    onSurface = Color(0xFFFFFFFF),
+    surfaceVariant = Color(0xFF293F50),
+    onSurfaceVariant = Color(0xFFC3D1D9),
+    surfaceTint = Color(0xFF1A2B3A),
+    inverseSurface = Color(0xFFE9EEF8),
+    inverseOnSurface = Color(0xFF2B3447),
+    inversePrimary = Color(0xFF2F6F9F),
+    outline = Color(0xFF526879),
+    outlineVariant = Color(0xFF30495B),
+    error = Color(0xFFF3AFBD),
+    onError = Color(0xFF551725),
+    errorContainer = Color(0xFF6B2A3A),
+    onErrorContainer = Color(0xFFFFD9DF),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFF3B5364),
+    surfaceDim = Color(0xFF0C1722),
+    surfaceContainerLowest = Color(0xFF142432),
+    surfaceContainerLow = Color(0xFF172735),
+    surfaceContainer = Color(0xFF1D3040),
+    surfaceContainerHigh = Color(0xFF24394A),
+    surfaceContainerHighest = Color(0xFF2D4557)
 )
 
 private val IncognitoColors = darkColorScheme(
-    primary = Color(0xFFA8C7FA),
-    onPrimary = Color(0xFF0B2545),
-    primaryContainer = Color(0xFF31394E),
-    onPrimaryContainer = Color(0xFFE3EAF8),
-    secondary = Color(0xFFB0C8F8),
-    onSecondary = Color(0xFF101A2C),
-    secondaryContainer = Color(0xFF29334A),
-    onSecondaryContainer = Color(0xFFDDE7FA),
-    tertiary = Color(0xFFF6AAA4),
-    onTertiary = Color(0xFF3A1412),
-    tertiaryContainer = Color(0xFF4A2724),
-    onTertiaryContainer = Color(0xFFFFDAD6),
-    background = Color(0xFF0C0E1B),
-    onBackground = Color(0xFFE8EAF0),
-    surface = Color(0xFF1C1E30),
-    onSurface = Color(0xFFE8EAF0),
-    surfaceVariant = Color(0xFF2D3044),
-    onSurfaceVariant = Color(0xFFC3C9D6),
-    surfaceTint = Color(0xFFA8C7FA),
-    inverseSurface = Color(0xFFE8EAF0),
-    inverseOnSurface = Color(0xFF171B25),
-    outline = Color(0xFF444B5C),
-    outlineVariant = Color(0xFF303646),
-    error = Color(0xFFF6AAA4),
-    onError = Color(0xFF3A1412),
-    errorContainer = Color(0xFF4A2724),
-    onErrorContainer = Color(0xFFFFDAD6),
-    scrim = Color(0xFF000000)
+    primary = Color(0xFFCBBEF0),
+    onPrimary = Color(0xFF2E2352),
+    primaryContainer = Color(0xFF443B68),
+    onPrimaryContainer = Color(0xFFEDE8FC),
+    secondary = Color(0xFFB7C8EE),
+    onSecondary = Color(0xFF1A2747),
+    secondaryContainer = Color(0xFF323F61),
+    onSecondaryContainer = Color(0xFFDFE7FA),
+    tertiary = Color(0xFFF0B8C8),
+    onTertiary = Color(0xFF4A1A2A),
+    tertiaryContainer = Color(0xFF5A3042),
+    onTertiaryContainer = Color(0xFFFFD9E2),
+    background = Color(0xFF151627),
+    onBackground = Color(0xFFECEBF7),
+    surface = Color(0xFF212238),
+    onSurface = Color(0xFFECEBF7),
+    surfaceVariant = Color(0xFF2E3050),
+    onSurfaceVariant = Color(0xFFC3C2DA),
+    surfaceTint = Color(0xFF212238),
+    inverseSurface = Color(0xFFECEBF7),
+    inverseOnSurface = Color(0xFF2B2C45),
+    inversePrimary = Color(0xFF75619F),
+    outline = Color(0xFF55587A),
+    outlineVariant = Color(0xFF383A5A),
+    error = Color(0xFFF3AFBD),
+    onError = Color(0xFF551725),
+    errorContainer = Color(0xFF6B2A3A),
+    onErrorContainer = Color(0xFFFFD9DF),
+    scrim = Color(0xFF000000),
+    surfaceBright = Color(0xFF393B5E),
+    surfaceDim = Color(0xFF151627),
+    surfaceContainerLowest = Color(0xFF111220),
+    surfaceContainerLow = Color(0xFF1C1D31),
+    surfaceContainer = Color(0xFF212238),
+    surfaceContainerHigh = Color(0xFF292B45),
+    surfaceContainerHighest = Color(0xFF323450)
+)
+
+private val SearchShapes = Shapes(
+    extraSmall = RoundedCornerShape(14.dp),
+    small = RoundedCornerShape(16.dp),
+    medium = RoundedCornerShape(22.dp),
+    large = RoundedCornerShape(26.dp),
+    extraLarge = RoundedCornerShape(32.dp)
 )
 
 private val brandFont = FontFamily.SansSerif
@@ -334,6 +369,7 @@ fun SearchBrowserTheme(
     MaterialTheme(
         colorScheme = scheme,
         typography = SearchTypography,
+        shapes = SearchShapes,
         content = content
     )
 }

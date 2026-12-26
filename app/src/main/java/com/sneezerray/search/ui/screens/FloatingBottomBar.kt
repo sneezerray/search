@@ -30,6 +30,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.FilterNone
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
@@ -62,6 +67,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
@@ -94,6 +100,8 @@ fun FloatingBottomAddressBar(
     onOpenTabs: () -> Unit,
     onOpenMenu: () -> Unit,
     onOpenShield: () -> Unit,
+    onShare: () -> Unit,
+    onOpenBookmarks: () -> Unit,
     onVoiceSearch: () -> Unit,
     onCopiedMessage: (String) -> Unit,
     progressBrush: Brush? = null
@@ -135,14 +143,14 @@ fun FloatingBottomAddressBar(
             exit = fadeOut() + slideOutVertically { it / 3 } + shrinkVertically()
         ) {
             Surface(
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(30.dp),
                 tonalElevation = 4.dp,
                 shadowElevation = 10.dp,
                 color = MaterialTheme.colorScheme.surface,
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 264.dp)
-                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(24.dp))
+                    .border(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.25f), RoundedCornerShape(30.dp))
             ) {
                 Column {
                     Box(
@@ -202,17 +210,15 @@ fun FloatingBottomAddressBar(
             }
         }
 
-        Surface(
-            shape = RoundedCornerShape(28.dp),
-            tonalElevation = 6.dp,
-            shadowElevation = 12.dp,
-            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+        Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f), RoundedCornerShape(34.dp))
+                .liquidGlass(RoundedCornerShape(34.dp), elevation = 0.dp)
                 .border(
-                    width = if (expanded) 1.5.dp else 1.dp,
-                    brush = if (expanded) focusBrush else SolidColor(MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)),
-                    shape = RoundedCornerShape(28.dp)
+                    width = if (expanded) 1.5.dp else 0.dp,
+                    brush = if (expanded) focusBrush else SolidColor(Color.Transparent),
+                    shape = RoundedCornerShape(34.dp)
                 )
         ) {
             Column(modifier = Modifier.fillMaxWidth()) {
@@ -238,7 +244,7 @@ fun FloatingBottomAddressBar(
                         Box(
                             modifier = Modifier
                                 .weight(1f)
-                                .clip(RoundedCornerShape(18.dp))
+                                .clip(BrandShape.Pill)
                                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f))
                                 .padding(horizontal = 14.dp, vertical = 10.dp)
                         ) {
@@ -321,6 +327,13 @@ fun FloatingBottomAddressBar(
                                 .padding(start = 8.dp, end = 8.dp, top = 9.dp, bottom = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            SpringIconButton(onClick = onOpenMenu, modifier = Modifier.size(40.dp)) {
+                                Text(
+                                    "AA",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.semantics { contentDescription = "Page menu" }
+                                )
+                            }
                             SpringIconButton(onClick = onOpenShield, modifier = Modifier.size(38.dp)) {
                                 when {
                                     tab.isIncognito -> Icon(
@@ -353,8 +366,8 @@ fun FloatingBottomAddressBar(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(18.dp))
-                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f))
+                                    .clip(BrandShape.Pill)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f))
                                     .clickable { onExpandChange(true) }
                                     .padding(horizontal = 14.dp, vertical = 10.dp)
                             ) {
@@ -364,7 +377,7 @@ fun FloatingBottomAddressBar(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = if (tab.isHomePage) "Search or type URL" else UrlUtils.extractDisplayDomain(tab.url),
+                                        text = if (tab.isHomePage) "Search or enter website" else UrlUtils.extractDisplayDomain(tab.url),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (tab.isHomePage) FontWeight.Normal else FontWeight.Medium,
                                         color = if (tab.isHomePage) {
@@ -392,6 +405,11 @@ fun FloatingBottomAddressBar(
                                 }
                             }
 
+                            if (tab.isHomePage && voiceSearchAvailable) {
+                                SpringIconButton(onClick = onVoiceSearch, modifier = Modifier.size(40.dp)) {
+                                    Icon(Icons.Rounded.Mic, contentDescription = "Voice search", modifier = Modifier.size(20.dp))
+                                }
+                            }
                             if (!tab.isHomePage) {
                                 SpringIconButton(onClick = onReloadOrStop, modifier = Modifier.size(38.dp)) {
                                     Icon(
@@ -430,19 +448,26 @@ fun FloatingBottomAddressBar(
                                 onClick = onHome
                             )
                             NavAction(
-                                icon = Icons.Rounded.GridView,
+                                icon = Icons.Rounded.IosShare,
+                                label = "Share",
+                                enabled = !tab.isHomePage,
+                                selected = false,
+                                onClick = onShare
+                            )
+                            NavAction(
+                                icon = Icons.Rounded.MenuBook,
+                                label = "Bookmarks",
+                                enabled = true,
+                                selected = false,
+                                onClick = onOpenBookmarks
+                            )
+                            NavAction(
+                                icon = Icons.Rounded.FilterNone,
                                 label = "Tabs",
                                 enabled = true,
                                 selected = false,
                                 badge = if (tabCount > 99) "99+" else tabCount.toString(),
                                 onClick = onOpenTabs
-                            )
-                            NavAction(
-                                icon = Icons.Rounded.MoreVert,
-                                label = "Menu",
-                                enabled = true,
-                                selected = false,
-                                onClick = onOpenMenu
                             )
                         }
                     }

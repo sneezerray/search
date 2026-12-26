@@ -2,7 +2,17 @@
 
 Package `com.sneezerray.search`, Android 8.0 / API 26+, compile and target SDK 36.
 
-This GeckoView-based beta (2.0.0 Beta 3) is intended for testing and feedback; expect beta defects and incomplete parity with desktop browsers.
+This GeckoView-based beta (2.0.0 Beta 4) is intended for testing and feedback; expect beta defects and incomplete parity with desktop browsers.
+
+## New in Beta 4
+
+- **iOS-style redesign**: dark liquid glass theme, Safari-inspired Start Page with Favorites, Privacy Report and Frequently Visited, two-row bottom toolbar and iOS switches.
+- **Animations**: drifting bubbles, staggered card entrance, press springs and a tab overview zoom.
+- **New app icon** to match.
+- Dark is now the default theme. Light and System remain in Settings.
+- Browser engine and stored data format are unchanged from Beta 3.
+- The new interface has not yet been tested on a physical device.
+- Beta 3 and earlier Beta 4 installs can be updated in place; all use the prerelease signing key.
 
 ## New features and changes
 

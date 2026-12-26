@@ -24,12 +24,14 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Bookmarks
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
@@ -110,7 +112,8 @@ fun HomepageScreen(
     onRefreshDiscover: () -> Unit,
     onOpenBookmarks: () -> Unit,
     onOpenHistory: () -> Unit,
-    onOpenDownloads: () -> Unit
+    onOpenDownloads: () -> Unit,
+    onOpenShield: () -> Unit
 ) {
     var showAddShortcutDialog by remember { mutableStateOf(false) }
     var editingShortcuts by remember { mutableStateOf(false) }
@@ -132,36 +135,95 @@ fun HomepageScreen(
 
         LazyColumn(
             modifier = Modifier.fillMaxSize().statusBarsPadding(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 130.dp),
-            verticalArrangement = Arrangement.spacedBy(22.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 180.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
                 EnterAnimation {
-                    HomeHeader(
+                    StartPageHeader(
                         isIncognito = isIncognito,
-                        tabCount = tabCount,
                         onNewIncognitoTab = onNewIncognitoTab,
-                        onOpenTabOverview = onOpenTabOverview,
-                        onOpenWallpaperPicker = onOpenWallpaperPicker,
                         onOpenSettings = onOpenSettings
                     )
                 }
             }
 
             item {
-                EnterAnimation(delay = 60) {
-                    HomeHero(
-                        isIncognito = isIncognito,
-                        settings = settings,
-                        voiceSearchAvailable = voiceSearchAvailable,
-                        onSearchTap = onSearchTap,
-                        onVoiceSearchTap = onVoiceSearchTap
+                EnterAnimation(delay = 50) {
+                    FavouritesSection(
+                        shortcuts = shortcuts,
+                        editing = editingShortcuts,
+                        onEditingChange = { editingShortcuts = it },
+                        onAdd = { showAddShortcutDialog = true },
+                        onOpenUrl = onOpenUrl,
+                        onDelete = onDeleteShortcut
                     )
                 }
             }
 
             item {
-                EnterAnimation(delay = 110) {
+                EnterAnimation(delay = 90) {
+                    PremiumCard(onClick = onOpenShield) {
+                        SectionHeader(title = "Privacy Report", icon = Icons.Rounded.Shield)
+                        Spacer(modifier = Modifier.height(10.dp))
+                        val blocked = settings.totalAdsBlocked + settings.totalTrackersBlocked
+                        Text("$blocked ads & trackers blocked", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            text = if (settings.adBlockingEnabled || settings.trackerBlockingEnabled) {
+                                "Search Shield is protecting your browsing"
+                            } else {
+                                "Blocking is off. Turn it on in Settings."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+
+            if (frequentSites.isNotEmpty()) {
+                item {
+                    EnterAnimation(delay = 130) {
+                        PremiumCard {
+                            SectionHeader(title = "Frequently Visited", icon = Icons.Rounded.History)
+                            Spacer(modifier = Modifier.height(10.dp))
+                            LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                items(frequentSites) { (host, count, visit) ->
+                                    FrequentSiteChip(
+                                        modifier = Modifier.width(160.dp),
+                                        host = host,
+                                        visits = count,
+                                        title = visit.title,
+                                        url = visit.url,
+                                        onClick = { onOpenUrl(visit.url) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            if (recentSites.isNotEmpty()) {
+                item {
+                    EnterAnimation(delay = 150) {
+                        PremiumCard {
+                            SectionHeader(
+                                title = "Recently Visited",
+                                icon = Icons.Rounded.Bookmarks,
+                                actionLabel = "See all",
+                                onAction = onOpenHistory
+                            )
+                            recentSites.forEach { item ->
+                                RecentSiteRow(item = item, onClick = { onOpenUrl(item.url) })
+                            }
+                        }
+                    }
+                }
+            }
+
+            item {
+                EnterAnimation(delay = 170) {
                     QuickAccessRow(
                         bookmarkCount = bookmarkCount,
                         historyCount = browsingHistory.size,
@@ -177,135 +239,65 @@ fun HomepageScreen(
 
             if (!isIncognito) {
                 item {
-                    EnterAnimation(delay = 130) {
-                        WeatherCard(
-                            settings = settings,
-                            weather = weather,
-                            onEnableWeather = onEnableWeather
-                        )
-                    }
+                    WeatherCard(settings = settings, weather = weather, onEnableWeather = onEnableWeather)
                 }
-
                 item {
-                    EnterAnimation(delay = 140) {
-                        PremiumCard(onClick = onOpenGame, accent = SearchBrandColors.WarmBrush) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                androidx.compose.material3.Icon(
-                                    imageVector = Icons.Rounded.Extension,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(28.dp)
-                                )
-                                Spacer(modifier = Modifier.size(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text("Pipe Pathway · Offline Game", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                                    Text("Rotate pipes to connect the flow. No network required.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                }
-                                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, contentDescription = null)
-                            }
-                        }
+                    PremiumCard(onClick = onOpenGame) {
+                        SectionHeader(title = "Pipe Pathway", subtitle = "Offline puzzle game", icon = Icons.Rounded.Extension)
                     }
                 }
+            }
 
+            if (settings.showDiscoverFeed) {
                 item {
-                    EnterAnimation(delay = 150) {
-                        FavouritesSection(
-                            shortcuts = shortcuts,
-                            editing = editingShortcuts,
-                            onEditingChange = { editingShortcuts = it },
-                            onAdd = { showAddShortcutDialog = true },
-                            onOpenUrl = onOpenUrl,
-                            onDelete = onDeleteShortcut
-                        )
-                    }
+                    SectionHeader(
+                        title = "Discover",
+                        subtitle = "Headlines from around the web",
+                        icon = Icons.Rounded.Newspaper,
+                        actionLabel = if (discoverLoading) "Loading" else "Refresh",
+                        onAction = onRefreshDiscover
+                    )
                 }
-
-                if (frequentSites.isNotEmpty()) {
+                if (discoverLoading && discoverArticles.isEmpty()) {
+                    items(3) { SkeletonDiscoverCard() }
+                } else if (discoverArticles.isEmpty()) {
                     item {
-                        SectionHeader(
-                            title = "Frequently visited",
-                            subtitle = "Your most-used corners of the web",
-                            icon = Icons.Rounded.Search
-                        )
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            frequentSites.take(3).forEach { (host, count, visit) ->
-                                FrequentSiteChip(
-                                    modifier = Modifier.weight(1f),
-                                    host = host,
-                                    visits = count,
-                                    title = visit.title,
-                                    url = visit.url,
-                                    onClick = { onOpenUrl(visit.url) }
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (recentSites.isNotEmpty()) {
-                    item {
-                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            SectionHeader(
-                                title = "Recently visited",
-                                subtitle = "Pick up where you left off",
-                                icon = Icons.Rounded.History,
-                                actionLabel = "See all",
-                                onAction = onOpenHistory
+                        PremiumCard {
+                            EmptyState(
+                                icon = Icons.Rounded.Newspaper,
+                                title = "No headlines right now",
+                                message = "Connect to the internet to load Discover, or turn it off in Settings.",
+                                actionLabel = "Try again",
+                                onAction = onRefreshDiscover
                             )
-                            Card(
-                                shape = BrandShape.Card,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)
-                                ),
-                                elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
-                            ) {
-                                Column(modifier = Modifier.padding(12.dp)) {
-                                    recentSites.forEachIndexed { index, item ->
-                                        RecentSiteRow(item = item, onClick = { onOpenUrl(item.url) })
-                                        if (index < recentSites.lastIndex) {
-                                            androidx.compose.material3.HorizontalDivider(
-                                                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                        }
+                    }
+                } else {
+                    discoverArticles.forEachIndexed { index, article ->
+                        item(key = article.id) {
+                            DiscoverCard(
+                                article = article,
+                                featured = index == 0,
+                                onClick = { onOpenUrl(article.url) }
+                            )
                         }
                     }
                 }
+            }
 
-                if (settings.showDiscoverFeed) {
-                    item {
-                        SectionHeader(
-                            title = "Discover",
-                            subtitle = "Headlines from around the web",
-                            icon = Icons.Rounded.Newspaper,
-                            actionLabel = if (discoverLoading) "Loading" else "Refresh",
-                            onAction = onRefreshDiscover
-                        )
-                    }
-
-                    if (discoverLoading && discoverArticles.isEmpty()) {
-                        items(3) { SkeletonDiscoverCard() }
-                    } else if (discoverArticles.isEmpty()) {
-                        item {
-                            PremiumCard {
-                                EmptyState(
-                                    icon = Icons.Rounded.Newspaper,
-                                    title = "No headlines right now",
-                                    message = "Connect to the internet to load Discover, or turn it off in Settings.",
-                                    actionLabel = "Try again",
-                                    onAction = onRefreshDiscover
-                                )
-                            }
-                        }
-                    } else {
-                        items(discoverArticles, key = { it.id }) { article ->
-                            DiscoverCard(article = article, onClick = { onOpenUrl(article.url) })
+            if (!isIncognito) {
+                item {
+                    Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        Row(
+                            modifier = Modifier
+                                .bouncyClickable(onClick = onOpenWallpaperPicker)
+                                .liquidGlass(BrandShape.Pill)
+                                .padding(horizontal = 20.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Icon(Icons.Rounded.Palette, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text("Edit Start Page", style = MaterialTheme.typography.labelLarge)
                         }
                     }
                 }
@@ -325,220 +317,35 @@ fun HomepageScreen(
 }
 
 @Composable
-private fun HomeHeader(
+private fun StartPageHeader(
     isIncognito: Boolean,
-    tabCount: Int,
     onNewIncognitoTab: () -> Unit,
-    onOpenTabOverview: () -> Unit,
-    onOpenWallpaperPicker: () -> Unit,
     onOpenSettings: () -> Unit
 ) {
     Row(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        modifier = Modifier
+            .fillMaxWidth()
+            .liquidGlass(BrandShape.Pill)
+            .padding(horizontal = 6.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Surface(
-            shape = BrandShape.Pill,
-            color = if (isIncognito) {
-                MaterialTheme.colorScheme.primaryContainer
-            } else {
-                MaterialTheme.colorScheme.surface.copy(alpha = 0.85f)
-            },
-            shadowElevation = 2.dp,
-            modifier = Modifier.bouncyClickable(onClick = onNewIncognitoTab)
+        SpringIconButton(onClick = onNewIncognitoTab) {
+            Icon(Icons.Rounded.VisibilityOff, contentDescription = "New private tab")
+        }
+        Row(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(7.dp)
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.VisibilityOff,
-                    contentDescription = null,
-                    modifier = Modifier.size(16.dp),
-                    tint = if (isIncognito) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = if (isIncognito) "Private session" else "Incognito",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-        }
-
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (!isIncognito) {
-                SpringIconButton(onClick = onOpenWallpaperPicker) {
-                    Icon(Icons.Rounded.Palette, contentDescription = "Customise wallpaper")
-                }
-            }
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.85f),
-                modifier = Modifier
-                    .padding(horizontal = 2.dp)
-                    .bouncyClickable(onClick = onOpenTabOverview)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(38.dp)
-                        .border(2.dp, SearchBrandColors.GoogleBlue, RoundedCornerShape(12.dp)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (tabCount > 99) "99+" else tabCount.toString(),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.primary
-                    )
-                }
-            }
-            SpringIconButton(onClick = onOpenSettings) {
-                Icon(Icons.Rounded.Settings, contentDescription = "Settings")
-            }
-        }
-    }
-}
-
-@Composable
-private fun HomeHero(
-    isIncognito: Boolean,
-    settings: BrowserSettings,
-    voiceSearchAvailable: Boolean,
-    onSearchTap: () -> Unit,
-    onVoiceSearchTap: () -> Unit
-) {
-    Column(
-        modifier = Modifier.fillMaxWidth(),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        if (isIncognito) {
-            Box(modifier = Modifier.size(84.dp)) {
-                AmbientGlow(
-                    modifier = Modifier.matchParentSize(),
-                    color = SearchBrandColors.GoogleBlue,
-                    alpha = 0.22f
-                )
-                Surface(
-                    shape = CircleShape,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.matchParentSize()
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.VisibilityOff,
-                            contentDescription = null,
-                            modifier = Modifier.size(40.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(14.dp))
+            BrandMark(size = 30.dp, rounded = 10.dp)
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
-                text = "Private Search",
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.SemiBold
-            )
-            Text(
-                text = "Nothing here is saved to history or search suggestions",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp, bottom = 22.dp)
-            )
-        } else {
-            BrandMark(size = 84.dp, rounded = 24.dp, showGlow = true)
-            Spacer(modifier = Modifier.height(12.dp))
-            GradientText(
-                text = "Search",
-                style = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.Bold)
-            )
-            Text(
-                text = "Explore the web, beautifully.",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 2.dp, bottom = 24.dp)
+                text = if (isIncognito) "Search Private" else "Search",
+                style = MaterialTheme.typography.titleLarge
             )
         }
-
-        val borderBrush = remember {
-            Brush.linearGradient(
-                listOf(
-                    SearchBrandColors.GoogleBlue.copy(alpha = 0.65f),
-                    SearchBrandColors.GoogleRed.copy(alpha = 0.5f),
-                    SearchBrandColors.GoogleGreen.copy(alpha = 0.65f)
-                )
-            )
-        }
-        Surface(
-            shape = RoundedCornerShape(30.dp),
-            shadowElevation = 8.dp,
-            tonalElevation = 2.dp,
-            color = MaterialTheme.colorScheme.surface,
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(60.dp)
-                .border(1.5.dp, borderBrush, RoundedCornerShape(30.dp))
-                .bouncyClickable(onClick = onSearchTap)
-        ) {
-            Row(
-                modifier = Modifier.fillMaxSize().padding(horizontal = 18.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Icon(
-                    imageVector = Icons.Rounded.Search,
-                    contentDescription = null,
-                    tint = SearchBrandColors.GoogleBlue,
-                    modifier = Modifier.size(22.dp)
-                )
-                Spacer(modifier = Modifier.width(12.dp))
-                Text(
-                    text = "Search ${settings.searchEngine.label} or type a URL",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                if (voiceSearchAvailable) {
-                    SpringIconButton(onClick = onVoiceSearchTap) {
-                        Icon(
-                            imageVector = Icons.Rounded.Mic,
-                            contentDescription = "Voice search",
-                            tint = SearchBrandColors.GoogleRed
-                        )
-                    }
-                }
-            }
-        }
-
-        if (!isIncognito && (settings.adBlockingEnabled || settings.trackerBlockingEnabled)) {
-            Spacer(modifier = Modifier.height(14.dp))
-            Surface(
-                shape = BrandShape.Pill,
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),
-                modifier = Modifier.bouncyClickable(onClick = { })
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 7.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Shield,
-                        contentDescription = null,
-                        tint = SearchBrandColors.GoogleGreen,
-                        modifier = Modifier.size(15.dp)
-                    )
-                    Text(
-                        text = "${settings.totalAdsBlocked + settings.totalTrackersBlocked} ads & trackers blocked",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-            }
+        SpringIconButton(onClick = onOpenSettings) {
+            Icon(Icons.Rounded.Settings, contentDescription = "Settings")
         }
     }
 }
@@ -605,8 +412,8 @@ private fun QuickAccessTile(
     Card(
         modifier = modifier.bouncyClickable(onClick = onClick),
         shape = BrandShape.Tile,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
     ) {
         Column(
             modifier = Modifier.padding(vertical = 14.dp, horizontal = 4.dp),
@@ -643,9 +450,8 @@ private fun FavouritesSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         SectionHeader(
-            title = "Favourites",
-            subtitle = "Your shortcuts, one tap away",
-            icon = Icons.Rounded.Search,
+            title = "Favorites",
+            icon = Icons.Rounded.Star,
             actionLabel = if (editing) "Done" else if (shortcuts.isNotEmpty()) "Edit" else null,
             onAction = { onEditingChange(!editing) }
         )
@@ -710,11 +516,11 @@ private fun ShortcutTile(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box {
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                shadowElevation = 2.dp,
-                modifier = Modifier.size(56.dp)
+            Box(
+                modifier = Modifier
+                    .size(62.dp)
+                    .liquidGlass(RoundedCornerShape(22.dp), elevation = 7.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (isAddTile) {
@@ -770,8 +576,7 @@ private fun FrequentSiteChip(
 ) {
     Surface(
         shape = BrandShape.Tile,
-        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.92f),
-        shadowElevation = 1.dp,
+        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f),
         modifier = modifier.bouncyClickable(onClick = onClick)
     ) {
         Row(
@@ -835,56 +640,130 @@ private fun RecentSiteRow(item: HistoryEntity, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DiscoverCard(article: DiscoverArticle, onClick: () -> Unit) {
+private fun DiscoverCard(
+    article: DiscoverArticle,
+    featured: Boolean = false,
+    onClick: () -> Unit
+) {
     PremiumCard(onClick = onClick, accent = SearchBrandColors.CoolBrush) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Column(modifier = Modifier.weight(1f)) {
+        Column(verticalArrangement = Arrangement.spacedBy(if (featured) 12.dp else 8.dp)) {
+            if (featured) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
                         modifier = Modifier
-                            .height(4.dp)
-                            .width(24.dp)
                             .clip(RoundedCornerShape(50))
-                            .background(SearchBrandColors.SignatureBrush)
-                    )
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f))
+                            .padding(horizontal = 10.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            "EDITOR'S PICK",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                     Text(
-                        text = listOf(article.source, article.publishedAt)
-                            .filter { it.isNotBlank() }
-                            .joinToString(" • "),
+                        text = article.source,
                         style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Spacer(modifier = Modifier.height(8.dp))
+                if (!article.imageUrl.isNullOrBlank()) {
+                    AsyncImage(
+                        model = article.imageUrl,
+                        contentDescription = "Image for ${article.title}",
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(164.dp)
+                            .clip(BrandShape.Tile)
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(92.dp)
+                            .clip(BrandShape.Tile)
+                            .background(SearchBrandColors.CoolBrush),
+                        contentAlignment = Alignment.CenterStart
+                    ) {
+                        Text(
+                            article.source.take(1).uppercase(),
+                            modifier = Modifier.padding(start = 22.dp),
+                            style = MaterialTheme.typography.displayMedium,
+                            color = Color.White.copy(alpha = 0.88f),
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 Text(
                     text = article.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 2,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 3,
                     overflow = TextOverflow.Ellipsis
                 )
                 if (article.summary.isNotBlank()) {
-                    Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = article.summary,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
+                        maxLines = 3,
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-            }
-            if (!article.imageUrl.isNullOrBlank()) {
-                AsyncImage(
-                    model = article.imageUrl,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier
-                        .size(width = 92.dp, height = 92.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                Text(
+                    text = listOf(article.publishedAt, "Read story")
+                        .filter { it.isNotBlank() }
+                        .joinToString("  ·  "),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    fontWeight = FontWeight.SemiBold
                 )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = listOf(article.source, article.publishedAt)
+                                .filter { it.isNotBlank() }
+                                .joinToString("  ·  "),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        Spacer(modifier = Modifier.height(7.dp))
+                        Text(
+                            text = article.title,
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.SemiBold,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (article.summary.isNotBlank()) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = article.summary,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                    if (!article.imageUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = article.imageUrl,
+                            contentDescription = "Image for ${article.title}",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(width = 88.dp, height = 88.dp)
+                                .clip(RoundedCornerShape(16.dp))
+                        )
+                    }
+                }
             }
         }
     }

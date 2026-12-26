@@ -94,7 +94,7 @@ fun BookmarksSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -298,7 +298,7 @@ fun HistorySheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier
@@ -473,7 +473,7 @@ fun DownloadsSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         shape = BrandShape.Sheet,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLow
     ) {
         Column(
             modifier = Modifier

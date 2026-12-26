@@ -99,20 +99,10 @@ fun OnboardingScreen(
     BackHandler { onFinish() }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), alpha = 0.8f)
-        AmbientGlow(
+        Box(
             modifier = Modifier
-                .size(320.dp)
-                .align(Alignment.TopEnd),
-            color = SearchBrandColors.GoogleBlue,
-            alpha = 0.18f
-        )
-        AmbientGlow(
-            modifier = Modifier
-                .size(280.dp)
-                .align(Alignment.BottomStart),
-            color = SearchBrandColors.GoogleGreen,
-            alpha = 0.14f
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.background)
         )
 
         Column(
@@ -135,14 +125,14 @@ fun OnboardingScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    BrandMark(size = 104.dp, rounded = 30.dp, showGlow = true)
-                    GradientText(
+                    BrandMark(size = 88.dp, rounded = 26.dp, showGlow = false)
+                    Text(
                         text = current.title,
                         style = MaterialTheme.typography.headlineMedium.copy(
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center
                         ),
-                        brush = current.accent,
+                        color = MaterialTheme.colorScheme.onSurface,
                         maxLines = 2
                     )
                     Text(
@@ -153,8 +143,8 @@ fun OnboardingScreen(
                     )
                     Surface(
                         shape = BrandShape.Card,
-                        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f),
-                        shadowElevation = 2.dp,
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shadowElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(

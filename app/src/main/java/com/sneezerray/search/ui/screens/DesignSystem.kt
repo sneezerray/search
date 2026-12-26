@@ -1,5 +1,7 @@
 package com.sneezerray.search.ui.screens
 
+import android.view.HapticFeedbackConstants
+
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
@@ -11,6 +13,17 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
@@ -59,6 +72,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -76,10 +90,10 @@ object BrandMotion {
 }
 
 object BrandShape {
-    val Card = RoundedCornerShape(22.dp)
-    val Tile = RoundedCornerShape(18.dp)
+    val Card = RoundedCornerShape(28.dp)
+    val Tile = RoundedCornerShape(22.dp)
     val Pill = RoundedCornerShape(50)
-    val Sheet = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
+    val Sheet = RoundedCornerShape(topStart = 36.dp, topEnd = 36.dp)
 }
 
 object BrandTokens {
@@ -90,6 +104,65 @@ object BrandTokens {
     val FloatingBarClearance = 96.dp
 }
 
+/**
+ * Liquid-glass surface without real-time blur: a translucent vertical gradient, a light rim and one
+ * soft shadow. Cheap enough for low-memory devices.
+ */
+@Composable
+fun Modifier.liquidGlass(
+    shape: Shape,
+    elevation: Dp = 8.dp,
+    tint: Color = MaterialTheme.colorScheme.surface
+): Modifier {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    return if (dark) {
+        // No shadow here: Android draws shadows through translucent fills as dark patches.
+        this
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.075f))))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+    } else {
+        this
+            .shadow(elevation, shape, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow)
+            .clip(shape)
+            .background(tint)
+            .border(1.dp, Color.White, shape)
+    }
+}
+
+private val GlassShadow = Color(0xFF4A6690)
+
+/** Soft 3D pebble used behind icons: off-centre highlight fading into a pastel body. */
+@Composable
+fun SoftOrb(
+    tint: Color,
+    modifier: Modifier = Modifier,
+    size: Dp = 42.dp,
+    content: @Composable () -> Unit
+) {
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val surface = MaterialTheme.colorScheme.surface
+    val body = lerp(surface, tint, if (dark) 0.34f else 0.26f)
+    val shine = lerp(surface, Color.White, if (dark) 0.22f else 1f)
+    val shape = RoundedCornerShape(size * 0.36f)
+    Box(
+        modifier = modifier
+            .size(size)
+            .shadow(5.dp, shape, ambientColor = GlassShadow, spotColor = GlassShadow)
+            .clip(shape)
+            .drawBehind {
+                drawRect(
+                    Brush.radialGradient(
+                        listOf(shine, body),
+                        center = Offset(this.size.width * 0.3f, this.size.height * 0.22f),
+                        radius = this.size.maxDimension
+                    )
+                )
+            },
+        contentAlignment = Alignment.Center
+    ) { content() }
+}
+
 @Composable
 fun Modifier.bouncyClickable(
     enabled: Boolean = true,
@@ -97,6 +170,7 @@ fun Modifier.bouncyClickable(
 ): Modifier {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
+    val view = LocalView.current
     val scale by animateFloatAsState(
         targetValue = if (pressed && enabled) 0.955f else 1f,
         animationSpec = BrandMotion.PressSpring,
@@ -108,7 +182,10 @@ fun Modifier.bouncyClickable(
             enabled = enabled,
             interactionSource = interactionSource,
             indication = null,
-            onClick = onClick
+            onClick = {
+                view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+                onClick()
+            }
         )
 }
 
@@ -125,42 +202,120 @@ fun AnimatedBrandBackdrop(
     alpha: Float = 0.55f,
     incognito: Boolean = false
 ) {
-    val transition = rememberInfiniteTransition(label = "ambient_gradient")
-    val shift by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(BrandMotion.AMBIENT_DURATION_MS, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "gradient_shift"
-    )
     val base = MaterialTheme.colorScheme.background
-    val colors = if (incognito) {
-        listOf(
-            SearchBrandColors.AuroraIndigo.copy(alpha = 0.34f),
-            base,
-            SearchBrandColors.AuroraPurple.copy(alpha = 0.24f)
-        )
-    } else {
-        listOf(
-            SearchBrandColors.AuroraPurple.copy(alpha = 0.28f),
-            base,
-            SearchBrandColors.AuroraCyan.copy(alpha = 0.24f)
-        )
+    val dark = base.luminance() < 0.5f
+    val drift = rememberInfiniteTransition(label = "bubble_drift")
+    val phase = drift.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(9000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "bubble_phase"
+    )
+    val strength = (if (dark) 1f else 0.45f) * (alpha + 0.3f).coerceAtMost(1f)
+    val violet = if (incognito) Color(0xFF8E6BD8) else Color(0xFF7A4FA8)
+    val teal = if (incognito) Color(0xFF5662B8) else Color(0xFF2E8F9C)
+    Box(modifier = modifier.drawBehind { drawRect(base) }) {
+        // Each layer is drawn once and then only translated on the GPU, so the motion stays cheap.
+        BubbleLayer(Modifier.matchParentSize().graphicsLayer { translationY = phase.value * 14.dp.toPx() }) {
+            bubble(0.02f, 0.03f, 0.34f, violet, strength)
+            bubble(1.02f, 0.14f, 0.30f, teal, strength)
+            bubble(0.03f, 0.40f, 0.13f, violet, strength)
+        }
+        BubbleLayer(Modifier.matchParentSize().graphicsLayer { translationY = -phase.value * 18.dp.toPx() }) {
+            bubble(0.0f, 0.86f, 0.36f, teal, strength)
+            bubble(1.04f, 0.80f, 0.33f, violet, strength)
+            bubble(0.94f, 0.54f, 0.08f, teal, strength)
+        }
     }
+}
+
+@Composable
+private fun BubbleLayer(modifier: Modifier, draw: DrawScope.() -> Unit) {
+    Box(modifier = modifier.drawBehind(draw))
+}
+
+/** One iridescent glass bubble: tinted body, rainbow rim and a small specular highlight. */
+private fun DrawScope.bubble(x: Float, y: Float, r: Float, tint: Color, strength: Float) {
+    val radius = size.width * r
+    val center = Offset(size.width * x, size.height * y)
+    drawCircle(
+        Brush.radialGradient(
+            0f to tint.copy(alpha = 0.04f * strength),
+            0.72f to tint.copy(alpha = 0.16f * strength),
+            1f to tint.copy(alpha = 0.50f * strength),
+            center = center,
+            radius = radius
+        ),
+        radius = radius,
+        center = center
+    )
+    drawCircle(
+        Brush.sweepGradient(
+            listOf(
+                Color(0xFF7FE7E0), Color(0xFF8FA8FF), Color(0xFFD58CFF),
+                Color(0xFFFFA8B8), Color(0xFFFFD59A), Color(0xFF7FE7E0)
+            ).map { it.copy(alpha = 0.55f * strength) },
+            center = center
+        ),
+        radius = radius,
+        center = center,
+        style = Stroke(width = 2.dp.toPx())
+    )
+    drawCircle(
+        Color.White.copy(alpha = 0.30f * strength),
+        radius = radius * 0.09f,
+        center = center + Offset(-radius * 0.45f, -radius * 0.55f)
+    )
+}
+
+/** Full-screen ground for pages that sit outside the browser scaffold. */
+@Composable
+fun BrandScreen(content: @Composable () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        Box {
+            AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), alpha = 0.6f)
+            Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) { content() }
+        }
+    }
+}
+
+/** iOS-style switch: green track with a sliding white knob. */
+@Composable
+fun IOSSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val position by animateFloatAsState(
+        targetValue = if (checked) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
+        label = "switch_knob"
+    )
+    val off = MaterialTheme.colorScheme.outline
     Box(
-        modifier = modifier.drawBehind {
-            drawRect(
-                brush = Brush.linearGradient(
-                    colors = colors,
-                    start = Offset(shift * size.width, 0f),
-                    end = Offset(size.width - shift * size.width * 0.35f, size.height)
-                ),
-                alpha = alpha
+        modifier = modifier
+            .size(width = 51.dp, height = 48.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onValueChange = onCheckedChange
+            ),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 51.dp, height = 31.dp)
+                .clip(BrandShape.Pill)
+                .background(lerp(off, Color(0xFF34C759), position.coerceIn(0f, 1f)))
+        ) {
+            Box(
+                modifier = Modifier
+                    .graphicsLayer { translationX = position * 20.dp.toPx() }
+                    .padding(2.dp)
+                    .size(27.dp)
+                    .shadow(3.dp, CircleShape)
+                    .background(Color.White, CircleShape)
             )
         }
-    )
+    }
 }
 
 @Composable
@@ -286,19 +441,8 @@ fun SectionHeader(
         verticalAlignment = Alignment.CenterVertically
     ) {
         if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .size(30.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(SearchBrandColors.SoftSignatureBrush),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(16.dp)
-                )
+            SoftOrb(tint = SearchBrandColors.GoogleBlue, size = 32.dp) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
             }
             Spacer(modifier = Modifier.width(10.dp))
         }
@@ -332,23 +476,24 @@ fun PremiumCard(
     shape: Shape = BrandShape.Card,
     content: @Composable () -> Unit
 ) {
-    Card(
-        modifier = modifier.then(if (onClick != null) Modifier.bouncyClickable { onClick() } else Modifier),
-        shape = shape,
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.94f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp, pressedElevation = 4.dp)
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.bouncyClickable { onClick() } else Modifier)
+            .liquidGlass(shape, elevation = 6.dp)
     ) {
-        Box {
-            if (accent != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(3.dp)
-                        .background(accent)
-                )
-            }
-            Column(modifier = Modifier.padding(16.dp)) { content() }
+        if (accent != null) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(top = 6.dp)
+                    .width(36.dp)
+                    .height(4.dp)
+                    .clip(BrandShape.Pill)
+                    .background(accent)
+            )
         }
+        Column(modifier = Modifier.padding(18.dp)) { content() }
     }
 }
 
@@ -368,19 +513,8 @@ fun EmptyState(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(SearchBrandColors.SoftCoolBrush),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(28.dp)
-            )
+        SoftOrb(tint = SearchBrandColors.GoogleBlue, size = 72.dp) {
+            Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(30.dp))
         }
         Text(
             text = title,
@@ -513,23 +647,12 @@ fun SheetHeader(
                 Icon(
                     Icons.Rounded.ArrowBack,
                     contentDescription = "Back",
-                    modifier = Modifier.size(38.dp)
+                    modifier = Modifier.size(24.dp)
                 )
             }
         } else if (icon != null) {
-            Box(
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(BrandShape.Tile)
-                    .background(SearchBrandColors.SignatureBrush),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = Color.White,
-                    modifier = Modifier.size(20.dp)
-                )
+            SoftOrb(tint = SearchBrandColors.ExtensionPurple, size = 44.dp) {
+                Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
             }
         }
         if (onBack != null || icon != null) {
@@ -591,7 +714,7 @@ fun SettingSwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        IOSSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -774,7 +897,10 @@ fun EnterAnimation(
     Box(
         modifier = Modifier.graphicsLayer {
             alpha = value
-            translationY = (1f - value) * 16f
+            translationY = (1f - value) * 24.dp.toPx()
+            val scale = 0.96f + 0.04f * value
+            scaleX = scale
+            scaleY = scale
         }
     ) { content() }
 }
