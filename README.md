@@ -1,28 +1,37 @@
-# Search — Android Search Browser
+<p align="center"><img src="docs/icon.png" width="128" alt="Search browser app icon"></p>
+
+# Search: Private Android Browser with Ad Blocker
 
 [![Build APK](https://github.com/sneezerray/search/actions/workflows/build-apk.yml/badge.svg)](https://github.com/sneezerray/search/actions/workflows/build-apk.yml)
 
-**Developed by Sneezer Ray**  
-**Package ID:** `com.sneezerray.search`  
-**Compile SDK / Target SDK:** 36 (minSdk 26)  
-**Browser engine:** Mozilla GeckoView `145.0.20251124145406` (MPL 2.0)  
-**Repository:** https://github.com/sneezerray/search  
-**License:** Proprietary freeware — NOT open source (see `LICENSE`)
+**Search** is a free, privacy-focused Android web browser with a built-in ad and tracker blocker, private tabs and an iOS-style liquid glass interface. It is built with Kotlin, Jetpack Compose and Mozilla GeckoView by **Sneezer Ray**.
 
-Search is a native Android browser built in Kotlin with Jetpack Compose (Material Design 3) and Mozilla GeckoView. It combines Safari/iOS-inspired dark glassmorphism with privacy defaults, local-first data storage, ad/tracker blocking, and encrypted local/WebDAV backup.
+**[Download the latest beta APK](https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.4)** · Android 8.0+ · `com.sneezerray.search`
 
-## Highlights
+## Features
 
-- **Mozilla GeckoView Engine:** Standalone Gecko-based rendering (not Android WebView), JavaScript controls, HTTPS-First mode, strict SSL certificate validation, desktop site mode, page zoom, media playback, Picture-in-Picture, and adaptive theme-colour loading progress.
-- **Aurora Glass Homepage:** Deep-navy and purple/blue/cyan aurora theme with seasonal ambient palettes, branded Search emblem, unified search/URL bar (Google default plus DuckDuckGo, Bing, Startpage, Brave), voice search (`RecognizerIntent`), customizable shortcuts, wallpaper customization, optional Discover feed with thumbnails and local-history ranking, optional weather card, and an offline "Pipe Pathway" puzzle.
-- **Floating Bottom Address Bar:** Rounded capsule with gradient loading progress reflecting GeckoView page load progress, expandable omnibox, copy/paste/clear, search & history suggestions, back/forward, reload/stop, home, tab counter, and overflow menu.
-- **Tabs & Tab Groups:** Card-based tab overview, normal and incognito tabs with session isolation, duplicate tab, restore closed tabs, color-coded tab groups, and session persistence.
-- **Home-Screen Widget:** One overview widget with search, favourites, weather, local privacy blocked count, and latest cached Discover headline — all from on-device data.
-- **Kids Mode (Ages 9–12):** Allowlist-only HTTPS browsing with curated sites for parent review (YouTube Kids, PBS Kids, Khan Academy Kids, Scratch) and biometric/device-credential parent authentication.
-- **Optional Reminders & Weather:** Opt-in once-a-day local reminder around 6 PM (max once/day) and approximate-location weather (~11 km, Open-Meteo, 45-minute cache). Permissions are requested only when you enable the feature, never at launch.
-- **Privacy & Content Blocking:** Built-in ad/tracker host blocklists, custom rules, per-site allowlist and stats, per-origin Camera/Mic/Location permissions, granular Clear Browsing Data, AES-256-GCM encrypted local backup/restore, and optional HTTPS WebDAV sync.
-- **In-App Updates:** Checks the public GitHub releases API of this repository for APK updates with mandatory SHA-256 verification.
-- **Custom Notification Sound:** CC0-licensed "Nudge" chime on the download notification channel (attribution in `docs/ASSETS.md`).
+- **iOS-style design:** Safari-inspired Start Page, two-row bottom toolbar, translucent glass cards, liquid bubbles and spring animations.
+- **Ad and tracker blocking:** built-in blocklists, custom rules, per-site allowlist and a Privacy Report.
+- **Private browsing:** isolated incognito tabs, HTTPS-First mode and per-site camera, mic and location permissions.
+- **Tabs and tab groups:** card overview, colour-coded groups, duplicate and restore closed tabs.
+- **Browser tools:** bookmarks, history, resumable downloads, reader mode, find in page, desktop site, zoom and Picture-in-Picture.
+- **Search engines:** Google (default), DuckDuckGo, Bing, Startpage and Brave, plus voice search.
+- **Extras:** Kids Mode, Discover headlines, optional weather, offline puzzle, home-screen widget and encrypted backup or WebDAV sync.
+
+## Install
+
+1. Open the [release page](https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.4).
+2. Download `Search-arm64-v8a-debug.apk` (most phones), or `Search-armeabi-v7a-debug.apk` for 32-bit devices.
+3. Back up your data under **Settings → Sync & backup** if you already use Search.
+4. Open the APK and allow installation from your browser or file manager.
+
+## Using Search
+
+- Tap the bottom address field to search or enter a website.
+- Tap **AA** for page actions: reader, zoom, desktop site, find, downloads, extensions and settings.
+- The toolbar holds back, forward, home, share, bookmarks and tabs.
+- Tap **Edit Start Page** to change the wallpaper. Long-press a favorite to edit favorites.
+- Dark glass is the default. Switch to Light or System under **Settings → Appearance**.
 
 ## Project Structure
 
@@ -52,17 +61,9 @@ ABI split debug APKs are produced under `app/build/outputs/apk/debug/` (`app-arm
 
 See `docs/RECOVERY_NOTES.md` for recovery details and `docs/ASSETS.md` for developer asset imports and CC0 sound attribution.
 
-## Beta Release (BETA — PRE-RELEASE)
+## Beta Release (pre-release)
 
-The currently published beta is **Search 2.0.0-beta.3** (`v2.0.0-beta.3`, `versionCode 4`, legal version 3), a pre-release signed with the persistent prerelease key supplied through GitHub Actions secrets.
-
-- Release page: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.3
-- ABI APKs: `Search-arm64-v8a-debug.apk`, `Search-armeabi-v7a-debug.apk`, `Search-x86_64-debug.apk`
-- SHA-256 checksums: `checksums.txt` (also embedded in the release notes)
-- Full notes and installation instructions: `docs/BETA_RELEASE_NOTES.md`
-- Previous beta: https://github.com/sneezerray/search/releases/tag/v2.0.0-beta.1 (`versionCode 2`, runner-generated debug signing key). Android rejects in-place upgrades when the signing key differs, so beta.1 users must back up exportable browser data and uninstall beta.1 before installing beta.3.
-
-Version `2.0.0-beta.3` adds the home-screen widget, Kids Mode, weather card, offline "Pipe Pathway" puzzle, resumable downloads, contextual permissions, daily reminder opt-in, separate legal acceptance (version 3), and storage optimization. Compared with `v2.0.0-beta.1` (which also shipped a 525,143,907 B universal APK, now omitted): arm64-v8a 208,179,039 → 116,110,874 B (−44.2%), armeabi-v7a 171,721,211 → 111,216,922 B (−35.2%), x86_64 226,559,541 → 122,535,748 B (−45.9%). All three ABIs and all features are retained. Publishing is automated by `.github/workflows/release-beta.yml` after APK and build verification passes. Beta builds are debug variants for testing only and are **not** stable production releases.
+The current beta is **Search 2.0.0-beta.4** (`versionCode 5`). Notes and SHA-256 checksums are on the release page and in `docs/BETA_RELEASE_NOTES.md`. Beta builds are for testing, not stable releases. The in-app updater skips pre-releases.
 
 ## Known Limitations
 

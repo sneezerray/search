@@ -11,6 +11,13 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.shadow
@@ -105,12 +112,19 @@ fun Modifier.liquidGlass(
     tint: Color = MaterialTheme.colorScheme.surface
 ): Modifier {
     val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
-    val top = if (dark) lerp(tint, Color.White, 0.07f) else lerp(tint, Color.White, 0.8f)
-    return this
-        .shadow(elevation, shape, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow)
-        .clip(shape)
-        .background(Brush.verticalGradient(listOf(top, tint)))
-        .border(1.dp, Color.White.copy(alpha = if (dark) 0.14f else 0.95f), shape)
+    return if (dark) {
+        // No shadow here: Android draws shadows through translucent fills as dark patches.
+        this
+            .clip(shape)
+            .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.13f), Color.White.copy(alpha = 0.075f))))
+            .border(1.dp, Color.White.copy(alpha = 0.16f), shape)
+    } else {
+        this
+            .shadow(elevation, shape, clip = false, ambientColor = GlassShadow, spotColor = GlassShadow)
+            .clip(shape)
+            .background(tint)
+            .border(1.dp, Color.White, shape)
+    }
 }
 
 private val GlassShadow = Color(0xFF4A6690)
@@ -183,18 +197,118 @@ fun AnimatedBrandBackdrop(
 ) {
     val base = MaterialTheme.colorScheme.background
     val dark = base.luminance() < 0.5f
-    val strength = (if (dark) 0.34f else 0.85f) * alpha
-    val colors = if (incognito) {
-        listOf(SearchBrandColors.AuroraPurple, SearchBrandColors.AuroraIndigo, SearchBrandColors.AuroraPurple)
-    } else {
-        listOf(SearchBrandColors.AuroraCyan, SearchBrandColors.AuroraIndigo, SearchBrandColors.AuroraPurple)
-    }.map { lerp(base, it, strength.coerceIn(0f, 1f)) }
-    Box(
-        modifier = modifier.drawBehind {
-            drawRect(base)
-            drawRect(Brush.linearGradient(colors, start = Offset.Zero, end = Offset(size.width, size.height)))
-        }
+    val drift = rememberInfiniteTransition(label = "bubble_drift")
+    val phase = drift.animateFloat(
+        initialValue = -1f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(9000, easing = FastOutSlowInEasing), RepeatMode.Reverse),
+        label = "bubble_phase"
     )
+    val strength = (if (dark) 1f else 0.45f) * (alpha + 0.3f).coerceAtMost(1f)
+    val violet = if (incognito) Color(0xFF8E6BD8) else Color(0xFF7A4FA8)
+    val teal = if (incognito) Color(0xFF5662B8) else Color(0xFF2E8F9C)
+    Box(modifier = modifier.drawBehind { drawRect(base) }) {
+        // Each layer is drawn once and then only translated on the GPU, so the motion stays cheap.
+        BubbleLayer(Modifier.matchParentSize().graphicsLayer { translationY = phase.value * 14.dp.toPx() }) {
+            bubble(0.02f, 0.03f, 0.34f, violet, strength)
+            bubble(1.02f, 0.14f, 0.30f, teal, strength)
+            bubble(0.03f, 0.40f, 0.13f, violet, strength)
+        }
+        BubbleLayer(Modifier.matchParentSize().graphicsLayer { translationY = -phase.value * 18.dp.toPx() }) {
+            bubble(0.0f, 0.86f, 0.36f, teal, strength)
+            bubble(1.04f, 0.80f, 0.33f, violet, strength)
+            bubble(0.94f, 0.54f, 0.08f, teal, strength)
+        }
+    }
+}
+
+@Composable
+private fun BubbleLayer(modifier: Modifier, draw: DrawScope.() -> Unit) {
+    Box(modifier = modifier.drawBehind(draw))
+}
+
+/** One iridescent glass bubble: tinted body, rainbow rim and a small specular highlight. */
+private fun DrawScope.bubble(x: Float, y: Float, r: Float, tint: Color, strength: Float) {
+    val radius = size.width * r
+    val center = Offset(size.width * x, size.height * y)
+    drawCircle(
+        Brush.radialGradient(
+            0f to tint.copy(alpha = 0.04f * strength),
+            0.72f to tint.copy(alpha = 0.16f * strength),
+            1f to tint.copy(alpha = 0.50f * strength),
+            center = center,
+            radius = radius
+        ),
+        radius = radius,
+        center = center
+    )
+    drawCircle(
+        Brush.sweepGradient(
+            listOf(
+                Color(0xFF7FE7E0), Color(0xFF8FA8FF), Color(0xFFD58CFF),
+                Color(0xFFFFA8B8), Color(0xFFFFD59A), Color(0xFF7FE7E0)
+            ).map { it.copy(alpha = 0.55f * strength) },
+            center = center
+        ),
+        radius = radius,
+        center = center,
+        style = Stroke(width = 2.dp.toPx())
+    )
+    drawCircle(
+        Color.White.copy(alpha = 0.30f * strength),
+        radius = radius * 0.09f,
+        center = center + Offset(-radius * 0.45f, -radius * 0.55f)
+    )
+}
+
+/** Full-screen ground for pages that sit outside the browser scaffold. */
+@Composable
+fun BrandScreen(content: @Composable () -> Unit) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+        Box {
+            AnimatedBrandBackdrop(modifier = Modifier.fillMaxSize(), alpha = 0.6f)
+            Box(modifier = Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) { content() }
+        }
+    }
+}
+
+/** iOS-style switch: green track with a sliding white knob. */
+@Composable
+fun IOSSwitch(checked: Boolean, onCheckedChange: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    val position by animateFloatAsState(
+        targetValue = if (checked) 1f else 0f,
+        animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
+        label = "switch_knob"
+    )
+    val off = MaterialTheme.colorScheme.outline
+    Box(
+        modifier = modifier
+            .size(width = 51.dp, height = 48.dp)
+            .toggleable(
+                value = checked,
+                role = Role.Switch,
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onValueChange = onCheckedChange
+            ),
+        contentAlignment = Alignment.CenterStart
+    ) {
+        Box(
+            modifier = Modifier
+                .size(width = 51.dp, height = 31.dp)
+                .clip(BrandShape.Pill)
+                .background(lerp(off, Color(0xFF34C759), position.coerceIn(0f, 1f)))
+        ) {
+            Box(
+                modifier = Modifier
+                    .graphicsLayer { translationX = position * 20.dp.toPx() }
+                    .padding(2.dp)
+                    .size(27.dp)
+                    .shadow(3.dp, CircleShape)
+                    .background(Color.White, CircleShape)
+            )
+        }
+    }
 }
 
 @Composable
@@ -593,7 +707,7 @@ fun SettingSwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        IOSSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -776,7 +890,10 @@ fun EnterAnimation(
     Box(
         modifier = Modifier.graphicsLayer {
             alpha = value
-            translationY = (1f - value) * 16f
+            translationY = (1f - value) * 24.dp.toPx()
+            val scale = 0.96f + 0.04f * value
+            scaleX = scale
+            scaleY = scale
         }
     ) { content() }
 }

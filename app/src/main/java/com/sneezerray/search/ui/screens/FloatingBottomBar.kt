@@ -30,6 +30,11 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.material.icons.rounded.FilterNone
+import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.IosShare
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
 import androidx.compose.material.icons.rounded.Close
@@ -95,6 +100,8 @@ fun FloatingBottomAddressBar(
     onOpenTabs: () -> Unit,
     onOpenMenu: () -> Unit,
     onOpenShield: () -> Unit,
+    onShare: () -> Unit,
+    onOpenBookmarks: () -> Unit,
     onVoiceSearch: () -> Unit,
     onCopiedMessage: (String) -> Unit,
     progressBrush: Brush? = null
@@ -206,7 +213,8 @@ fun FloatingBottomAddressBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .liquidGlass(RoundedCornerShape(34.dp), elevation = 14.dp)
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.97f), RoundedCornerShape(34.dp))
+                .liquidGlass(RoundedCornerShape(34.dp), elevation = 0.dp)
                 .border(
                     width = if (expanded) 1.5.dp else 0.dp,
                     brush = if (expanded) focusBrush else SolidColor(Color.Transparent),
@@ -319,6 +327,13 @@ fun FloatingBottomAddressBar(
                                 .padding(start = 8.dp, end = 8.dp, top = 9.dp, bottom = 2.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
+                            SpringIconButton(onClick = onOpenMenu, modifier = Modifier.size(40.dp)) {
+                                Text(
+                                    "AA",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    modifier = Modifier.semantics { contentDescription = "Page menu" }
+                                )
+                            }
                             SpringIconButton(onClick = onOpenShield, modifier = Modifier.size(38.dp)) {
                                 when {
                                     tab.isIncognito -> Icon(
@@ -362,7 +377,7 @@ fun FloatingBottomAddressBar(
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
-                                        text = if (tab.isHomePage) "Search or type URL" else UrlUtils.extractDisplayDomain(tab.url),
+                                        text = if (tab.isHomePage) "Search or enter website" else UrlUtils.extractDisplayDomain(tab.url),
                                         style = MaterialTheme.typography.bodyMedium,
                                         fontWeight = if (tab.isHomePage) FontWeight.Normal else FontWeight.Medium,
                                         color = if (tab.isHomePage) {
@@ -390,6 +405,11 @@ fun FloatingBottomAddressBar(
                                 }
                             }
 
+                            if (tab.isHomePage && voiceSearchAvailable) {
+                                SpringIconButton(onClick = onVoiceSearch, modifier = Modifier.size(40.dp)) {
+                                    Icon(Icons.Rounded.Mic, contentDescription = "Voice search", modifier = Modifier.size(20.dp))
+                                }
+                            }
                             if (!tab.isHomePage) {
                                 SpringIconButton(onClick = onReloadOrStop, modifier = Modifier.size(38.dp)) {
                                     Icon(
@@ -428,19 +448,26 @@ fun FloatingBottomAddressBar(
                                 onClick = onHome
                             )
                             NavAction(
-                                icon = Icons.Rounded.GridView,
+                                icon = Icons.Rounded.IosShare,
+                                label = "Share",
+                                enabled = !tab.isHomePage,
+                                selected = false,
+                                onClick = onShare
+                            )
+                            NavAction(
+                                icon = Icons.Rounded.MenuBook,
+                                label = "Bookmarks",
+                                enabled = true,
+                                selected = false,
+                                onClick = onOpenBookmarks
+                            )
+                            NavAction(
+                                icon = Icons.Rounded.FilterNone,
                                 label = "Tabs",
                                 enabled = true,
                                 selected = false,
                                 badge = if (tabCount > 99) "99+" else tabCount.toString(),
                                 onClick = onOpenTabs
-                            )
-                            NavAction(
-                                icon = Icons.Rounded.MoreVert,
-                                label = "Menu",
-                                enabled = true,
-                                selected = false,
-                                onClick = onOpenMenu
                             )
                         }
                     }

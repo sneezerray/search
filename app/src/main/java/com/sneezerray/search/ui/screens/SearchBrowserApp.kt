@@ -16,6 +16,14 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -196,16 +204,17 @@ fun SearchBrowserApp(
         }
 
         viewingLegal?.let { doc ->
-            LegalDocumentViewer(document = doc, onBack = { viewingLegal = null })
+            BrandScreen { LegalDocumentViewer(document = doc, onBack = { viewingLegal = null }) }
             return@SearchBrowserTheme
         }
 
         if (showOfflineGame) {
-            OfflinePipePuzzleScreen(onBack = { showOfflineGame = false })
+            BrandScreen { OfflinePipePuzzleScreen(onBack = { showOfflineGame = false }) }
             return@SearchBrowserTheme
         }
 
         if (!settings.onboardingCompleted) {
+            Surface(color = MaterialTheme.colorScheme.background) {
             OnboardingScreen(
                 settings = settings,
                 onAcceptLegal = viewModel::acceptLegalDocuments,
@@ -216,6 +225,7 @@ fun SearchBrowserApp(
                 },
                 onFinish = { viewModel.completeOnboarding() }
             )
+            }
             return@SearchBrowserTheme
         }
 
@@ -247,11 +257,15 @@ fun SearchBrowserApp(
         val isCurrentBookmarked = !currentTab.isHomePage &&
             bookmarks.any { it.url == currentTab.url }
 
+        val density = LocalDensity.current
+        var barHeightPx by remember { mutableStateOf(0) }
+        val barClearance = if (barHeightPx > 0) with(density) { barHeightPx.toDp() } else BrandTokens.FloatingBarClearance
+
         Scaffold(
             snackbarHost = {
                 SnackbarHost(
                     hostState = snackbarHostState,
-                    modifier = Modifier.padding(bottom = 112.dp)
+                    modifier = Modifier.padding(bottom = 160.dp)
                 )
             }
         ) { innerPadding ->
@@ -260,12 +274,14 @@ fun SearchBrowserApp(
             ) {
                 // Main Content Layer: Kids home, regular Homepage or GeckoView
                 if (currentTab.isHomePage && settings.kidsModeEnabled) {
+                    BrandScreen {
                     KidsModeHomeScreen(
                         settings = settings,
                         onOpenUrl = { viewModel.loadUrlInTab(currentTab.id, it) },
                         onNavigate = { viewModel.loadUrlInTab(currentTab.id, it) },
                         onParentControls = { requireParentAuth { showKidsAllowlist = true } }
                     )
+                    }
                 } else if (currentTab.isHomePage) {
                     HomepageScreen(
                         isIncognito = currentTab.isIncognito,
@@ -293,7 +309,8 @@ fun SearchBrowserApp(
                         onRefreshDiscover = { viewModel.refreshDiscoverFeed() },
                         onOpenBookmarks = { viewModel.setActiveSheet(BrowserSheet.Bookmarks) },
                         onOpenHistory = { viewModel.setActiveSheet(BrowserSheet.History) },
-                        onOpenDownloads = { viewModel.setActiveSheet(BrowserSheet.Downloads) }
+                        onOpenDownloads = { viewModel.setActiveSheet(BrowserSheet.Downloads) },
+                        onOpenShield = { viewModel.setActiveSheet(BrowserSheet.SiteShield) }
                     )
                 } else {
                     Box(
@@ -301,7 +318,7 @@ fun SearchBrowserApp(
                             .fillMaxSize()
                             .padding(
                                 top = innerPadding.calculateTopPadding(),
-                                bottom = if (inPictureInPicture) 0.dp else BrandTokens.FloatingBarClearance
+                                bottom = if (inPictureInPicture) 0.dp else barClearance
                             )
                     ) {
                         AndroidView(
@@ -357,7 +374,11 @@ fun SearchBrowserApp(
 
                 // Safari-inspired Floating Bottom Address Bar (hidden in PiP)
                 if (!inPictureInPicture && !showTabOverview && readerArticle == null) {
-                    Box(modifier = Modifier.align(Alignment.BottomCenter)) {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { if (!isAddressBarExpanded) barHeightPx = it.height }
+                    ) {
                         FloatingBottomAddressBar(
                             tab = currentTab,
                             tabCount = tabs.size,
@@ -375,6 +396,8 @@ fun SearchBrowserApp(
                             onOpenMenu = { viewModel.setActiveSheet(BrowserSheet.Menu) },
                             onOpenShield = { viewModel.setActiveSheet(BrowserSheet.SiteShield) },
                             onVoiceSearch = onVoiceSearchClick,
+                            onShare = { onSharePage(currentTab.title, currentTab.url) },
+                            onOpenBookmarks = { viewModel.setActiveSheet(BrowserSheet.Bookmarks) },
                             onCopiedMessage = { /* Feedback handled nicely */ },
                             progressBrush = remember(
                                 settings.adaptiveProgressColorEnabled,
@@ -401,7 +424,11 @@ fun SearchBrowserApp(
                 }
 
                 // Tab Overview Screen
-                if (showTabOverview) {
+                AnimatedVisibility(
+                    visible = showTabOverview,
+                    enter = fadeIn() + scaleIn(initialScale = 0.92f),
+                    exit = fadeOut() + scaleOut(targetScale = 0.92f)
+                ) {
                     TabOverviewScreen(
                         tabs = tabs,
                         activeTabId = currentTab.id,

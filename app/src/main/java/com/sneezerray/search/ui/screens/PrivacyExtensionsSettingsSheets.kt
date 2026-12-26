@@ -179,7 +179,7 @@ fun SiteShieldSheet(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            androidx.compose.material3.Switch(
+                            IOSSwitch(
                                 checked = !isAllowlisted,
                                 onCheckedChange = { onToggleSiteAllowlist(currentHost) }
                             )
@@ -437,7 +437,7 @@ fun ExtensionsSheet(
                                     Icon(Icons.Rounded.Delete, contentDescription = "Delete script", modifier = Modifier.size(18.dp))
                                 }
                             }
-                            androidx.compose.material3.Switch(
+                            IOSSwitch(
                                 checked = ext.enabled,
                                 onCheckedChange = { onToggleExtension(ext) }
                             )

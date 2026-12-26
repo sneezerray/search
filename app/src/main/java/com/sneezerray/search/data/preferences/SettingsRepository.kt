@@ -41,7 +41,7 @@ object KidsDefaultSites {
 }
 
 data class BrowserSettings(
-    val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val themeMode: ThemeMode = ThemeMode.DARK,
     val searchEngine: SearchEngine = SearchEngine.GOOGLE,
     val showDiscoverFeed: Boolean = true,
     val wallpaper: HomepageWallpaper = HomepageWallpaper.CLEAN_DEFAULT,
@@ -141,7 +141,7 @@ class SettingsRepository(private val context: Context) {
     val settingsFlow: Flow<BrowserSettings> = context.browserDataStore.data.map { prefs ->
         BrowserSettings(
             themeMode = prefs[Keys.THEME_MODE]?.let { runCatching { ThemeMode.valueOf(it) }.getOrNull() }
-                ?: ThemeMode.SYSTEM,
+                ?: ThemeMode.DARK,
             searchEngine = prefs[Keys.SEARCH_ENGINE]?.let { runCatching { SearchEngine.valueOf(it) }.getOrNull() }
                 ?: SearchEngine.GOOGLE,
             showDiscoverFeed = prefs[Keys.SHOW_DISCOVER] ?: true,
