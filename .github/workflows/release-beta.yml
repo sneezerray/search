@@ -81,7 +81,7 @@ jobs:
             gh release edit "$TAG" --prerelease --title "$TITLE" --notes-file release-notes.md
             gh release upload "$TAG" dist/*.apk dist/checksums.txt --clobber
           else
-            gh release create "$TAG" --verify-tag --prerelease --title "$TITLE" \
+            gh release create "$TAG" --target "$GITHUB_SHA" --prerelease --title "$TITLE" \
               --notes-file release-notes.md dist/*.apk dist/checksums.txt
           fi
           gh release view "$TAG" --json tagName,name,isPrerelease,url,assets
