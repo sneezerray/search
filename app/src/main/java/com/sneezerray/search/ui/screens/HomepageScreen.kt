@@ -208,7 +208,7 @@ fun HomepageScreen(
                 }
                 item {
                     PremiumCard(onClick = onOpenGame) {
-                        SectionHeader(title = "Offline Games", subtitle = "10 games · no internet required", icon = Icons.Rounded.SportsEsports)
+                        SectionHeader(title = "Offline Games", subtitle = "10 games · no internet required", icon = Icons.Rounded.Extension)
                     }
                 }
             }
